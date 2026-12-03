@@ -106,3 +106,6 @@ dist
 .vscode
 .angular
 
+
+# Angular TypeScript compiler output
+/out-tsc/

@@ -35,14 +35,6 @@
       <div class="col-lg-4 col-xl-3">
         <div class="card">
           <div class="card-body position-relative">
-            <div class="d-flex justify-content-end" ngbDropdown>
-              <a href="javascript:" class="profile-edit dropdown-toggle" [title]="'profile-Edit Tab' | translate" ngbDropdownToggle>
-                <i class="f-16" antIcon theme="outline" type="more"></i>
-              </a>
-              <div class="dropdown-menu dropdown-menu-end pc-h-dropdown pc-mega-dropdown user-edit" ngbDropdownMenu>
-                <a href="javascript:" class="dropdown-item">{{ 'Processing' | translate }}</a>
-              </div>
-            </div>
             <div class="text-center">
               <div class="avatar-wrapper text-center position-relative">
                 <img [src]="imgSrc(user?.profileImageUrl)" alt="User Avatar" class="rounded-circle img-fluid wid-120 user-avatar-img" />
@@ -65,22 +57,16 @@
                 }
               </ul> -->
 
-              <div class="row g-3 my-4">
-                <div class="col-4">
-                  <h5 class="mb-0">86</h5>
-                  <p class="text-muted">{{ 'Post' | translate }}</p>
-                </div>
-                <div class="col-4 border border-top-0 border-bottom-0">
-                  <h5 class="mb-0">40</h5>
-                  <p class="text-muted">{{ 'Project' | translate }}</p>
-                </div>
-                <div class="col-4">
-                  <h5 class="mb-0">{{ '4.5K' | translate }}</h5>
-                  <p class="text-muted">{{ 'Members' | translate }}</p>
-                </div>
-              </div>
+              
             </div>
-            <ul ngbNav #nav="ngbNav" aria-busy="true" class="nav-pills list-group list-group-flush user-sett-tabs" orientation="vertical">
+            <ul
+              ngbNav
+              #nav="ngbNav"
+              [(activeId)]="activeProfileTab"
+              aria-busy="true"
+              class="nav-pills list-group list-group-flush user-sett-tabs"
+              orientation="vertical"
+            >
               <li [ngbNavItem]="1">
                 <a ngbNavLink class="list-group-item list-group-item-action border-0">
                   <div class="d-flex align-items-center">
@@ -218,7 +204,7 @@
                   </app-card>
                 </ng-template>
               </li>
-              <li [ngbNavItem]="2">
+              <li [ngbNavItem]="2" *ngIf="!isAdmin">
                 <a ngbNavLink class="list-group-item list-group-item-action border-0">
                   <div class="d-flex align-items-center">
                     <i antIcon type="credit-card" theme="outline" class="me-2 f-14"></i>
@@ -226,123 +212,7 @@
                   </div>
                 </a>
                 <ng-template ngbNavContent>
-                  <app-card [cardTitle]="'Payments' | translate" footerClass="text-end btn-page">
-                    <ul ngbNav #nav1="ngbNav" class="nav-pills mb-3">
-                      <li [ngbNavItem]="1" class="mb-2">
-                        <a ngbNavLink class="card-type">
-                          <span class="card-img">
-                            <img src="assets/images/profile/master.png" alt="master" />
-                          </span>
-                          {{ 'Card' | translate }}
-                        </a>
-                        <ng-template ngbNavContent>
-                          <div class="row mb-2">
-                            <div class="row">
-                              @for (cardItem of cardItems; track $index) {
-                                <div class="col-lg-6">
-                                  <div class="border card p-3">
-                                    <div class="form-check">
-                                      <input
-                                        type="radio"
-                                        name="radio1"
-                                        class="form-check-input input-primary"
-                                        [id]="'customCheckDef' + cardItem.cardType"
-                                        [checked]="cardItem.checked"
-                                      />
-                                      <label class="form-check-label d-block" [for]="'customCheckDef' + cardItem.cardType">
-                                        <span class="d-flex align-items-center justify-content-between">
-                                          <span>
-                                            <span class="mb-2 text-muted d-block">{{ cardItem.name }}</span>
-                                            <span class="h5 mb-0">{{ cardItem.cardNumber }}</span>
-                                          </span>
-                                          <span class="d-inline-flex align-items-center">
-                                            <span class="mx-3">
-                                              <img
-                                                [src]="'assets/images/profile/' + cardItem.cardType + '.png'"
-                                                [alt]="cardItem.cardType + '-card'"
-                                              />
-                                            </span>
-                                            <a
-                                              href="javascript:"
-                                              class="avatar avatar-xs btn-link-danger"
-                                              (click)="removeCard(cardItem.id)"
-                                            >
-                                              <i class="f-18" antIcon type="delete" theme="outline"></i>
-                                            </a>
-                                          </span>
-                                        </span>
-                                      </label>
-                                    </div>
-                                  </div>
-                                </div>
-                              }
-                            </div>
-                          </div>
-                        </ng-template>
-                      </li>
-                      <li [ngbNavItem]="2" class="ms-2 mb-2">
-                        <a ngbNavLink class="card-type">
-                          <span class="card-img">
-                            <img src="assets/images/profile/paypal.png" alt="paypal method" />
-                          </span>
-                          {{ 'Paypal' | translate }}
-                        </a>
-                        <ng-template ngbNavContent>
-                          <div class="form-group">
-                            <label class="form-label">{{ 'Email address' | translate }}</label>
-                            <input type="email" class="form-control" value="stebin.ben@gmail.com" />
-                          </div>
-                        </ng-template>
-                      </li>
-                      <li [ngbNavItem]="3" class="ms-2 mb-2">
-                        <a ngbNavLink class="p-0">
-                          <a href="javascript:" class="btn btn-primary d-inline-flex align-items-center text-white">
-                            <i antIcon type="plus" theme="outline" class="d-flex me-2 f-14"></i>
-                            <span>{{ 'Add New Card' | translate }}</span>
-                          </a>
-                        </a>
-                        <ng-template ngbNavContent>
-                          <div class="row">
-                            <div class="col-sm-6">
-                              <div class="mb-3">
-                                <label for="name" class="form-label">{{ 'Name of Beneficiary' | translate }}</label>
-                                <input type="text" class="form-control" id="name" [placeholder]="'Name of Beneficiary' | translate" />
-                              </div>
-                            </div>
-                            <div class="col-sm-6">
-                              <div class="mb-3">
-                                <label for="name" class="form-label">{{ 'Card Number' | translate }}</label>
-                                <input type="text" class="form-control" id="name" [placeholder]="'Card Number' | translate" />
-                              </div>
-                            </div>
-                            <div class="col-sm-4">
-                              <div class="mb-3">
-                                <label for="date" class="form-label">{{ 'Expiration Date' | translate }}</label>
-                                <input type="number" class="form-control" id="date" [placeholder]="'Expiration Date' | translate" />
-                              </div>
-                            </div>
-                            <div class="col-sm-4">
-                              <div class="mb-3">
-                                <label for="cvv" class="form-label">{{ 'CCV number' | translate }}</label>
-                                <input type="number" class="form-control" id="cvv" [placeholder]="'CCV number' | translate" />
-                              </div>
-                            </div>
-                            <!-- <div class="col-sm-4">
-                              <div class="mb-3">
-                                <label for="code" class="form-label">Security Code</label>
-                                <input type="number" class="form-control" id="code" placeholder="Enter Security Code" />
-                              </div>
-                            </div> -->
-                          </div>
-                        </ng-template>
-                      </li>
-                    </ul>
-                    <div [ngbNavOutlet]="nav1"></div>
-                    <ng-template #footerTemplate>
-                      <div class="btn btn-outline-secondary">{{ 'Cancellation' | translate }}</div>
-                      <div class="btn btn-primary">{{ 'Save' | translate }}</div>
-                    </ng-template>
-                  </app-card>
+                  <app-subscription-payment-methods />
                 </ng-template>
               </li>
               <li [ngbNavItem]="3">
@@ -356,12 +226,49 @@
                   <app-card [cardTitle]="'Change Code' | translate" footerClass="text-end btn-page">
                     <div class="row">
                       <div class="col-lg-6">
-                        @for (password of passwords; track password) {
-                          <div class="form-group">
-                            <label class="form-label">{{ password.label }}</label>
-                            <input type="password" class="form-control" placeholder="{{ password.placeholder }}" />
-                          </div>
-                        }
+                        <form (ngSubmit)="changePassword()">
+                          <div *ngIf="passwordError" class="alert alert-danger" role="alert">{{ passwordError }}</div>
+                          <div *ngIf="passwordSuccess" class="alert alert-success" role="status">{{ passwordSuccess }}</div>
+                          <label class="form-label">{{ 'Old Code' | translate }}</label>
+                          <input
+                            type="password"
+                            class="form-control mb-3"
+                            name="currentPassword"
+                            autocomplete="current-password"
+                            [(ngModel)]="currentPassword"
+                            required
+                            [disabled]="passwordSaving"
+                          />
+                          <label class="form-label">{{ 'New Code' | translate }}</label>
+                          <input
+                            type="password"
+                            class="form-control mb-3"
+                            name="newPassword"
+                            autocomplete="new-password"
+                            [(ngModel)]="newPassword"
+                            minlength="8"
+                            maxlength="72"
+                            required
+                            [disabled]="passwordSaving"
+                          />
+                          <label class="form-label">{{ 'Code Confirmation' | translate }}</label>
+                          <input
+                            type="password"
+                            class="form-control mb-3"
+                            name="confirmPassword"
+                            autocomplete="new-password"
+                            [(ngModel)]="confirmPassword"
+                            required
+                            [disabled]="passwordSaving"
+                          />
+                          <button
+                            class="btn btn-primary"
+                            type="submit"
+                            [disabled]="passwordSaving || !currentPassword || !newPassword || !confirmPassword"
+                          >
+                            {{ 'Save' | translate }}
+                          </button>
+                        </form>
                       </div>
                       <div class="col-lg-6">
                         <h5>{{ 'The new code must contain:' | translate }}</h5>
@@ -386,38 +293,23 @@
                   </div>
                 </a>
                 <ng-template ngbNavContent>
-                  <app-card [cardTitle]="'Settings' | translate" footerClass="text-end btn-page">
-                    <div class="row">
-                      <div class="col-sm-12">
-                        <ul class="list-group list-group-flush">
-                          @for (task of setting; track task) {
-                            <li class="list-group-item px-0">
-                              <div class="d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center">
-                                  <i class="me-3 f-24 text-primary" antIcon type="{{ task.icon }}" theme="outline"></i>
-                                  <div>
-                                    <h5 class="mb-1">{{ task.title }}</h5>
-                                    <p class="text-muted text-sm mb-0">{{ task.text }}</p>
-                                  </div>
-                                </div>
-                                <div class="form-check form-switch p-0">
-                                  <input
-                                    class="form-check-input h4 position-relative m-0"
-                                    type="checkbox"
-                                    role="switch"
-                                    [checked]="task.check"
-                                  />
-                                </div>
-                              </div>
-                            </li>
-                          }
-                        </ul>
-                      </div>
-                    </div>
-                    <ng-template #footerTemplate>
-                      <div class="btn btn-outline-secondary">{{ 'Invalid' | translate }}</div>
-                      <div class="btn btn-primary" (click)="saveChanges()">{{ 'Save' | translate }}</div>
-                    </ng-template>
+                  <app-card [cardTitle]="'Settings' | translate">
+                    <label class="d-block mb-4">
+                      {{ 'Language' | translate }}
+                      <select class="form-select mt-2" [ngModel]="uiLocale.currentLanguage" (ngModelChange)="useLanguage($event)">
+                        <option *ngFor="let language of uiLocale.languages" [value]="language.code">{{ language.nativeName }}</option>
+                      </select>
+                    </label>
+                    <label class="d-flex justify-content-between align-items-center">
+                      <span>{{ 'Dark Mode' | translate }}</span>
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        [checked]="darkAppearance"
+                        (change)="setAppearance($any($event.target).checked)"
+                      />
+                    </label>
                   </app-card>
                 </ng-template>
               </li>

@@ -1,0 +1,199 @@
+<app-card [cardTitle]="'Payments' | translate" footerClass="text-end btn-page">
+  <div *ngIf="loading" class="py-3" role="status">{{ 'Loading payment settings...' | translate }}</div>
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    {{ error }}
+    <button class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+  </div>
+  <div *ngIf="success" class="alert alert-success" role="status">{{ success }}</div>
+
+  <ul ngbNav #paymentNav="ngbNav" [(activeId)]="activeTab" class="nav-pills mb-3">
+    <li [ngbNavItem]="1" class="mb-2" [disabled]="saving">
+      <a ngbNavLink class="card-type" (click)="selectType('CARD')">
+        <span class="card-img"><img src="assets/images/profile/master.png" alt="" /></span>
+        {{ 'Card' | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row">
+          <div class="col-lg-6" *ngFor="let card of cards">
+            <div class="border card p-3 saved-card">
+              <div class="d-flex justify-content-between gap-3">
+                <div>
+                  <span class="text-muted d-block mb-2">{{ card.label || card.holderName || ('Card' | translate) }}</span>
+                  <strong class="h5">•••• •••• •••• {{ card.last4 || '••••' }}</strong>
+                  <small class="d-block text-muted mt-2" *ngIf="card.expiryMonth && card.expiryYear">
+                    {{ card.expiryMonth }}/{{ card.expiryYear }}
+                  </small>
+                  <span class="method-status d-block">{{ status(card) }}</span>
+                </div>
+                <button
+                  class="btn btn-sm btn-link text-danger align-self-start"
+                  [disabled]="saving"
+                  (click)="remove(card)"
+                  [attr.aria-label]="'Remove saved method' | translate"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!cards.length" class="empty-methods">{{ 'No saved cards yet.' | translate }}</div>
+        </div>
+        <button *ngIf="!adding" class="btn btn-outline-primary" (click)="add('CARD')">{{ 'Add New Card' | translate }}</button>
+      </ng-template>
+    </li>
+    <li [ngbNavItem]="2" class="ms-2 mb-2" [disabled]="saving">
+      <a ngbNavLink class="card-type" (click)="selectType('PAYPAL')">
+        <span class="card-img"><img src="assets/images/profile/paypal.png" alt="" /></span>
+        PayPal
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row">
+          <div class="col-lg-6" *ngFor="let method of paypal">
+            <div class="border card p-3 saved-card">
+              <div class="d-flex justify-content-between gap-3">
+                <div>
+                  <small class="text-muted d-block mb-2">{{ method.label || 'PayPal' }}</small>
+                  <strong>{{ method.paypalEmail || ('Awaiting provider approval' | translate) }}</strong>
+                  <span class="method-status d-block">{{ status(method) }}</span>
+                </div>
+                <button
+                  class="btn btn-sm btn-link text-danger align-self-start"
+                  [disabled]="saving"
+                  (click)="remove(method)"
+                  [attr.aria-label]="'Remove saved method' | translate"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!paypal.length" class="empty-methods">{{ 'No connected PayPal account yet.' | translate }}</div>
+        </div>
+        <button *ngIf="!adding" class="btn btn-outline-primary" (click)="add('PAYPAL')">{{ 'Connect PayPal' | translate }}</button>
+      </ng-template>
+    </li>
+    <li class="ms-2 mb-2">
+      <button type="button" class="btn btn-outline-primary" [disabled]="saving" (click)="add(activeTab === 2 ? 'PAYPAL' : 'CARD')">
+        + {{ 'Add payment method' | translate }}
+      </button>
+    </li>
+  </ul>
+  <div *ngIf="!adding" [ngbNavOutlet]="paymentNav"></div>
+  <ng-container *ngIf="adding">
+    <div class="card-fields">
+      <ng-container *ngIf="type === 'CARD'; else paypalForm">
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+          <h6 class="mb-0">{{ 'Card details' | translate }}</h6>
+          <div class="card-brands">
+            <img src="assets/images/profile/visa.png" alt="Visa" />
+            <img src="assets/images/profile/master.png" alt="Mastercard" />
+          </div>
+        </div>
+        <p class="card-help">
+          {{
+            'Use a supported debit or credit card from any bank. Viva processes the verification; a Viva-issued card is not required.'
+              | translate
+          }}
+        </p>
+        <div class="row g-3">
+          <label class="col-12">
+            {{ 'Cardholder name' | translate }}
+            <span aria-hidden="true">*</span>
+            <input
+              type="text"
+              class="form-control"
+              autocomplete="cc-name"
+              maxlength="100"
+              [(ngModel)]="holderName"
+              (ngModelChange)="changed()"
+              [placeholder]="'Name as shown on card' | translate"
+              required
+            />
+          </label>
+          <label class="col-12">
+            {{ 'Card Number' | translate }}
+            <span aria-hidden="true">*</span>
+            <input
+              type="text"
+              class="form-control"
+              inputmode="numeric"
+              autocomplete="cc-number"
+              placeholder="0000 0000 0000 0000"
+              maxlength="23"
+              required
+            />
+          </label>
+          <label class="col-sm-6">
+            {{ 'Expiry date' | translate }}
+            <span aria-hidden="true">*</span>
+            <input
+              type="text"
+              class="form-control"
+              inputmode="numeric"
+              autocomplete="cc-exp"
+              placeholder="MM / YY"
+              maxlength="7"
+              required
+            />
+          </label>
+          <label class="col-sm-6">
+            CVV / CVC
+            <span aria-hidden="true">*</span>
+            <input
+              type="password"
+              class="form-control"
+              inputmode="numeric"
+              autocomplete="cc-csc"
+              placeholder="•••"
+              maxlength="4"
+              required
+            />
+          </label>
+          <label class="col-12">
+            {{ 'Card nickname (optional)' | translate }}
+            <input
+              type="text"
+              class="form-control"
+              maxlength="100"
+              [(ngModel)]="label"
+              (ngModelChange)="changed()"
+              [placeholder]="'e.g. Personal card' | translate"
+            />
+          </label>
+        </div>
+      </ng-container>
+      <ng-template #paypalForm>
+        <h6 class="add-method-heading">{{ 'Connect your PayPal account' | translate }}</h6>
+        <p class="card-help">
+          {{ 'Sign in and approve saving your account on PayPal. Oikio never asks for your PayPal password.' | translate }}
+        </p>
+        <label class="d-block">
+          {{ 'Account nickname (optional)' | translate }}
+          <input
+            type="text"
+            class="form-control"
+            maxlength="100"
+            [(ngModel)]="label"
+            (ngModelChange)="changed()"
+            [placeholder]="'e.g. Personal PayPal' | translate"
+          />
+        </label>
+      </ng-template>
+      <label class="consent-box">
+        <input type="checkbox" class="form-check-input" [(ngModel)]="saveConsent" (ngModelChange)="changed()" />
+        <span>{{ 'I agree to securely save this payment method for future use.' | translate }}</span>
+      </label>
+
+      <button
+        class="btn btn-primary"
+        [disabled]="saving || loading || !saveConsent || (type === 'CARD' && !holderName.trim())"
+        (click)="setup()"
+      >
+        {{ (type === 'CARD' ? 'Verify and save card' : 'Continue to PayPal') | translate }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary ms-2" [disabled]="saving" (click)="adding = false">
+        {{ 'Cancel' | translate }}
+      </button>
+    </div>
+  </ng-container>
+</app-card>

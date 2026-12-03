@@ -184,23 +184,22 @@ export class DefaultComponent implements OnInit {
   openModal(task: any) {
     this.selectedAllocation = task;
 
-    const ref = this.modal.open(PaymentModalComponent, { size: 'md' });
+    const ref = this.modal.open(PaymentModalComponent, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      backdrop: 'static',
+      windowClass: 'oikio-payment-modal'
+    });
     ref.componentInstance.allocation = task;
-    ref.componentInstance.currentUserId = this.getUserId();
 
     ref.result.then(
-      (amount) => this.handlePay(amount),
+      () => {
+        this.loadAllocations();
+        this.loadTransactionHistory();
+        this.userDashboardService.triggerRefresh();
+      },
       () => {}
     );
-  }
-
-  handlePay(amount: number) {
-    const id = this.selectedAllocation.id;
-
-    this.userDashboardService.payAllocation(id, amount).subscribe({
-      next: () => {
-        this.loadAllocations();
-      }
-    });
   }
 }

@@ -164,6 +164,7 @@ export class BuildingFormComponent implements OnInit {
       },
       error: (err) => {
         console.error('Σφάλμα δημιουργίας κτιρίου', err);
+        alert(this.uiLocale.text(err?.error?.error || err?.error?.message || 'Failed to create apartment building.'));
       }
     });
   }

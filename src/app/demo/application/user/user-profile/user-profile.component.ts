@@ -1,3 +1,5 @@
+import { SubscriptionPaymentMethodsComponent } from 'src/app/theme/shared/components/subscription-payment-methods/subscription-payment-methods.component';
+import { ActivatedRoute } from '@angular/router';
 import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // angular import
@@ -43,13 +45,21 @@ import { MantisConfig } from 'src/app/app-config';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [CommonModule, SharedModule, NgSelectModule, NgApexchartsModule, ReactiveFormsModule],
+  imports: [CommonModule, SharedModule, NgSelectModule, NgApexchartsModule, ReactiveFormsModule, SubscriptionPaymentMethodsComponent],
   templateUrl: './user-profile.component.html',
   styleUrls: ['./user-profile.component.scss']
 })
 export class UserProfileComponent implements OnInit {
-  private readonly uiLocale = inject(UiLocaleService);
+  private readonly profileRoute = inject(ActivatedRoute);
+  readonly uiLocale = inject(UiLocaleService);
 
+  activeProfileTab = inject(ActivatedRoute).snapshot.queryParamMap.has('payments')
+    ? 2
+    : inject(ActivatedRoute).snapshot.queryParamMap.has('settings')
+      ? 4
+      : inject(ActivatedRoute).snapshot.queryParamMap.has('security')
+        ? 3
+        : 1;
   apiBase = environment.apiUrl + '/api/v1';
   private dataService = inject(DataService);
   private iconService = inject(IconService);
@@ -57,7 +67,50 @@ export class UserProfileComponent implements OnInit {
   userForm!: FormGroup;
   user!: User;
 
+  readonly isAdmin = inject(AuthenticationService).currentUserValue?.role === 'Admin';
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  passwordSaving = false;
+  passwordError = '';
+  passwordSuccess = '';
+  changePassword() {
+    this.passwordError = '';
+    this.passwordSuccess = '';
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordError = this.uiLocale.text('The passwords do not match.');
+      return;
+    }
+    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,72}/s.test(this.newPassword)) {
+      this.passwordError = this.uiLocale.text('Use at least 8 characters with uppercase, lowercase, a number and a special character.');
+      return;
+    }
+    if (this.passwordSaving) return;
+    this.passwordSaving = true;
+    this.userService.changePassword(this.currentPassword, this.newPassword, this.confirmPassword).subscribe({
+      next: () => {
+        this.passwordSaving = false;
+        this.currentPassword = '';
+        this.newPassword = '';
+        this.confirmPassword = '';
+        this.passwordSuccess = this.uiLocale.text('Your password was changed.');
+      },
+      error: (e) => {
+        this.passwordSaving = false;
+        this.passwordError = this.uiLocale.text(
+          e.error?.error || e.error?.message || 'The password could not be changed. Please try again.'
+        );
+      }
+    });
+  }
   isEditing = false;
+  setAppearance(dark: boolean) {
+    this.themeService.setDarkMode(dark);
+  }
+  get darkAppearance() {
+    return this.themeService.isDarkMode();
+  }
+
   private initialFormValue: any;
 
   private calculateProfileCompletion(): number {
@@ -116,9 +169,10 @@ export class UserProfileComponent implements OnInit {
 
   // life cycle event
   ngOnInit() {
-    setTimeout(() => {
-      this.useLanguage(MantisConfig.i18n);
-    }, 0);
+    this.profileRoute.queryParamMap.subscribe(
+      (q) => (this.activeProfileTab = q.has('payments') && !this.isAdmin ? 2 : q.has('settings') ? 4 : q.has('security') ? 3 : 1)
+    );
+
     this.chartOptions = {
       series: [30],
       chart: {
@@ -430,19 +484,4 @@ export class UserProfileComponent implements OnInit {
       check: true
     }
   ];
-
-  cardItems = [
-    {
-      id: 'master-card',
-      name: this.uiLocale.text('Selena Litten'),
-      cardNumber: '**** **** **** 3456',
-      cardType: 'master',
-      checked: true
-    },
-    { id: 'visa-card', name: this.uiLocale.text('Stebin Ben'), cardNumber: '**** **** **** 7654', cardType: 'visa', checked: false }
-  ];
-
-  removeCard(id: string) {
-    this.cardItems = this.cardItems.filter((item) => item.id !== id);
-  }
 }

@@ -231,7 +231,8 @@ export class StatementListTableComponent implements OnChanges {
 
     const modalRef = this.modalService.open(StatementPaymentComponent, {
       size: 'md',
-      backdrop: 'static'
+      backdrop: 'static',
+      keyboard: false
     });
 
     modalRef.componentInstance.payment = {
@@ -244,6 +245,7 @@ export class StatementListTableComponent implements OnChanges {
 
       this.paymentService.createPayment(req).subscribe({
         next: (savedPayment) => {
+          modalRef.close(savedPayment);
           console.log('Πληρωμή καταχωρήθηκε:', savedPayment);
           this.paymentService.getUserPaymentsByStatement(this.expandedStatementId!).subscribe({
             next: (paymentsData) => {
@@ -271,6 +273,8 @@ export class StatementListTableComponent implements OnChanges {
         },
         error: (err) => {
           console.error('Σφάλμα αποθήκευσης πληρωμής:', err);
+          modalRef.componentInstance.saving = false;
+          modalRef.componentInstance.errorMessage = this.uiLocale.text(err.error?.message || err.error?.error || 'Payment failed. Please try again.');
           this.paymentsLoading = false;
         }
       });

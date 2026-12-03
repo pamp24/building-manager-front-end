@@ -160,19 +160,28 @@
                 }
               </ul>
             }
-            <a class="plan-link" [routerLink]="plan.quoteOnly ? '/contact-us' : '/register'">
-              {{ plan.quoteOnly ? ('Request a quote' | translate) : ('Create an account' | translate) }}
+            <a
+              class="plan-link"
+              [routerLink]="plan.quoteOnly ? '/contact-us' : canManageSubscription ? '/subscription' : '/register'"
+              [queryParams]="
+                !plan.quoteOnly && canManageSubscription
+                  ? { plan: plan.id, cycle: annual ? 'ANNUAL' : 'MONTHLY', buildings: buildings, apartments: apartments }
+                  : {}
+              "
+            >
+              {{
+                plan.quoteOnly
+                  ? ('Request a quote' | translate)
+                  : canManageSubscription
+                    ? ('Choose plan' | translate)
+                    : ('Create an account' | translate)
+              }}
               <span>↗</span>
             </a>
           </article>
         }
       </div>
-      <p class="disclaimer">
-        {{
-          'Prices are an estimate based on the current catalog. Subscription activation and payment are not yet available. Features and their availability per package are subject to confirmation.'
-            | translate
-        }}
-      </p>
+      
     }
   </section>
   <section class="features">

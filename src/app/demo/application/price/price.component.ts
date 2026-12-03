@@ -2,7 +2,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
+import { AuthenticationService } from 'src/app/theme/shared/service/authentication.service';
 import {
   PricingCatalog,
   PricingPlan,
@@ -23,6 +24,15 @@ import {
 })
 export class PriceComponent {
   private pricing = inject(PricingService);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthenticationService);
+  get canManageSubscription() {
+    return ['BuildingManager', 'PropertyManager'].includes(this.auth.currentUserValue?.role || '');
+  }
+  appropriatePlan(id: string) {
+    return id.startsWith(this.auth.currentUserValue?.role === 'PropertyManager' ? 'BUSINESS_' : 'INDIVIDUAL_');
+  }
+
   catalog: PricingCatalog | null = null;
   error = false;
   selectedType: 'individual' | 'company' = 'individual';
@@ -48,12 +58,20 @@ export class PriceComponent {
   readonly planName = planName;
 
   constructor() {
+    if (this.auth.currentUserValue?.role === 'PropertyManager') this.selectedType = 'company';
     this.load();
   }
   selectPlan(plan: PricingPlan) {
     if (!this.catalog || !this.validCounts || !eligible(plan, this.buildings, this.apartments)) return;
     const estimate = price(plan, this.catalog, this.apartments, this.annual);
     if (!estimate) return;
+    if (this.canManageSubscription) {
+      if (!this.appropriatePlan(plan.id)) return;
+      void this.router.navigate(['/subscription'], {
+        queryParams: { plan: plan.id, cycle: this.annual ? 'ANNUAL' : 'MONTHLY', buildings: this.buildings, apartments: this.apartments }
+      });
+      return;
+    }
     this.selection = {
       name: planName(plan.id),
       annual: this.annual,

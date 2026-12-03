@@ -1,230 +1,344 @@
-import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
-// Angular import
-import { Component, effect, inject } from '@angular/core';
-
-//icons
-import { IconService } from '@ant-design/icons-angular';
-import { DeleteOutline, EditOutline, EyeOutline, MoreOutline, PlusOutline } from '@ant-design/icons-angular/icons';
-
-// project import
+import { SubscriptionAnalyticsComponent } from 'src/app/theme/shared/components/subscription-analytics/subscription-analytics.component';
+import { Component, OnInit, OnDestroy, DestroyRef, TemplateRef, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { FormBuilder, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, forkJoin, Subscription } from 'rxjs';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { SharedModule } from 'src/app/theme/shared/shared.module';
-
-import { ThemeService } from 'src/app/theme/shared/service/customs-theme.service';
-import { TransactionsChartComponent } from 'src/app/theme/shared/apexchart/transactions-chart/transactions-chart.component';
-import { CashFlowChartComponent } from 'src/app/theme/shared/apexchart/cash-flow-chart/cash-flow-chart.component';
-import { CategoryChartComponent } from 'src/app/theme/shared/apexchart/category-chart/category-chart.component';
+import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
+import { UserService } from 'src/app/theme/shared/service/user.service';
+import { AdminUserDTO } from 'src/app/theme/shared/models/adminUserDTO';
+import { PricingService, PricingCatalog, planName, price } from 'src/app/theme/shared/service/pricing.service';
+import {
+  AdminFinanceService,
+  SubscriptionOverview,
+  SubscriptionAnalytics,
+  SubscriptionRow,
+  SubscriptionReceiptRow,
+  subscriptionStatus
+} from 'src/app/theme/shared/service/admin-finance.service';
 
 @Component({
   selector: 'app-admin-finance-panel',
-  imports: [SharedModule, TransactionsChartComponent, CashFlowChartComponent, CategoryChartComponent],
+  imports: [SharedModule, RouterLink, SubscriptionAnalyticsComponent],
   templateUrl: './admin-finance-panel.component.html',
   styleUrl: './admin-finance-panel.component.scss'
 })
-export class AdminFinancePanelComponent {
-  private readonly uiLocale = inject(UiLocaleService);
-
-  private iconService = inject(IconService);
-  private themeService = inject(ThemeService);
-
-  // public props
-  backgroundColor!: string;
-
-  // constructor
+export class AdminFinancePanelComponent implements OnInit, OnDestroy {
+  private readonly api = inject(AdminFinanceService);
+  private readonly pricing = inject(PricingService);
+  private readonly users = inject(UserService);
+  private readonly locale = inject(UiLocaleService);
+  private readonly modal = inject(NgbModal);
+  private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
+  year = Number(this.today.slice(0, 4));
+  overview: SubscriptionOverview | null = null;
+  analytics: SubscriptionAnalytics | null = null;
+  planAnalytics(id: string) {
+    return this.analytics?.plans.find((plan) => plan.planId === id);
+  }
+  catalog: PricingCatalog | null = null;
+  subscriptions: SubscriptionRow[] = [];
+  receipts: SubscriptionReceiptRow[] = [];
+  customers: AdminUserDTO[] = [];
+  loading = true;
+  listLoading = false;
+  receiptsLoading = false;
+  saving = false;
+  customersLoading = false;
+  error = '';
+  listError = '';
+  receiptsError = '';
+  formError = '';
+  success = '';
+  search = '';
+  status = '';
+  plan = '';
+  page = 1;
+  receiptPage = 1;
+  total = 0;
+  receiptTotal = 0;
+  selected: SubscriptionRow | null = null;
+  editingId: number | null = null;
+  private dialog?: NgbModalRef;
+  private overviewRequest?: Subscription;
+  private listRequest?: Subscription;
+  private receiptsRequest?: Subscription;
+  private createKey = crypto.randomUUID();
+  private receiptKey = crypto.randomUUID();
+  readonly planName = planName;
+  readonly statusLabel = subscriptionStatus;
+  readonly createForm = this.fb.nonNullable.group({
+    customerId: [0, [Validators.min(1)]],
+    planId: ['INDIVIDUAL_PLUS', Validators.required],
+    cycle: ['MONTHLY', Validators.required],
+    buildings: [1, [Validators.required, Validators.min(1), Validators.max(100000), Validators.pattern(/^\d+$/)]],
+    apartments: [5, [Validators.required, Validators.min(1), Validators.max(100000), Validators.pattern(/^\d+$/)]],
+    startDate: [this.today, Validators.required],
+    customPrice: [null as number | null, [Validators.min(0), Validators.max(100000000), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+    custom: [false],
+    endDate: [''],
+    notes: ['', Validators.maxLength(500)]
+  });
+  readonly receiptForm = this.fb.nonNullable.group({
+    amount: [null as number | null, [Validators.required, Validators.min(0.01), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+    paidOn: [this.today, Validators.required],
+    method: ['BANK', Validators.required],
+    reference: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/.*\S.*/)]],
+    confirmed: [false, Validators.requiredTrue]
+  });
   constructor() {
-    this.iconService.addIcon(...[MoreOutline, PlusOutline, EyeOutline, EditOutline, DeleteOutline]);
-    effect(() => {
-      this.isDarkTheme(this.themeService.isDarkMode());
+    this.createForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.createKey = crypto.randomUUID();
+    });
+    this.receiptForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.receiptKey = crypto.randomUUID();
     });
   }
-
-  // private methods
-  private isDarkTheme(isDark: boolean) {
-    this.backgroundColor = isDark ? 'bg-gray-800' : 'bg-gray-200';
+  ngOnInit() {
+    this.load();
+    this.loadSubscriptions();
+    this.loadReceipts();
   }
-
-  // public methods
-  transactionsList = [
-    {
-      icon: 'AI',
-      title: this.uiLocale.text('Apple Inc.'),
-      description: this.uiLocale.text('#ABLE-PRO-T00232'),
-      amount: '$210,000',
-      progress: 'ti ti-arrow-down-left',
-      status_color: 'text-danger',
-      percentage: 10.6
-    },
-    {
-      icon: 'SM',
-      title: this.uiLocale.text('Spotify Music'),
-      description: this.uiLocale.text('#ABLE-PRO-T10232'),
-      amount: '- 10,000',
-      progress: 'ti ti-arrow-up-right',
-      status_color: 'text-success',
-      percentage: 30.6
-    },
-    {
-      icon: 'MD',
-      background: 'bg-light-primary',
-      title: this.uiLocale.text('Medium'),
-      description: this.uiLocale.text('06:30 pm'),
-      amount: '- 26',
-      progress: 'ti ti-arrows-left-right',
-      status_color: 'text-warning',
-      percentage: 5
-    },
-    {
-      icon: 'U',
-      title: this.uiLocale.text('Uber'),
-      description: this.uiLocale.text('08:40 pm'),
-      amount: '+210,000',
-      progress: 'ti ti-arrow-up-right',
-      status_color: 'text-success',
-      percentage: 10.6
-    },
-    {
-      icon: 'OC',
-      background: 'bg-light-warning',
-      title: this.uiLocale.text('Ola Cabs'),
-      description: this.uiLocale.text('07:40 pm'),
-      amount: '+210,000',
-      progress: 'ti ti-arrow-up-right',
-      status_color: 'text-success',
-      percentage: 10.6
-    }
-  ];
-
-  moneyGoList = [
-    {
-      image: 'assets/images/widget/img-food.png',
-      title: this.uiLocale.text('Food & Drink'),
-      progress: 65,
-      total: '$1000'
-    },
-    {
-      image: 'assets/images/widget/img-travel.png',
-      title: this.uiLocale.text('Travel'),
-      progress: 30,
-      total: '$400'
-    },
-    {
-      image: 'assets/images/widget/img-shopping.png',
-      title: this.uiLocale.text('Shopping'),
-      progress: 52,
-      total: '$900'
-    },
-    {
-      image: 'assets/images/widget/img-health.png',
-      title: this.uiLocale.text('Healthcare'),
-      progress: 26,
-      total: '$250'
-    }
-  ];
-
-  accountCardList = [
-    {
-      image: 'assets/images/widget/img-card-1.png',
-      addNewCard: false
-    },
-    {
-      image: 'assets/images/widget/img-card-2.png',
-      addNewCard: false
-    },
-    {
-      addNewCard: true
-    }
-  ];
-
-  userList = [
-    {
-      newUserAdd: true
-    },
-    {
-      newUserAdd: false,
-      image: 'assets/images/user/avatar-1.jpg'
-    },
-    {
-      newUserAdd: false,
-      image: 'assets/images/user/avatar-2.jpg'
-    },
-    {
-      newUserAdd: false,
-      image: 'assets/images/user/avatar-3.jpg'
-    },
-    {
-      newUserAdd: false,
-      image: 'assets/images/user/avatar-4.jpg'
-    }
-  ];
-
-  recentTransfer = [
-    {
-      amount: '-$750.00',
-      color: 'text-danger',
-      name: this.uiLocale.text('Starbucks Coffee'),
-      date: 'yesterday',
-      image: 'assets/images/widget/img-acitivity-3.svg'
-    },
-    {
-      amount: '-$26.00',
-      color: 'text-danger',
-      name: this.uiLocale.text('Liberty Trading'),
-      date: '10:40 AM',
-      image: 'assets/images/widget/liberty.svg'
-    },
-    {
-      amount: '-29.00',
-      color: 'text-danger',
-      name: this.uiLocale.text('Croma'),
-      date: '05:41 PM',
-      image: 'assets/images/widget/croma.svg'
-    }
-  ];
-
-  transactionsHistoryList = [
-    {
-      image: 'assets/images/user/avatar-1.jpg',
-      name: this.uiLocale.text('John lu'),
-      category: 'Salary Payment',
-      date: '2023/02/07',
-      time: '09:05 PM',
-      amount: '$950.54',
-      status: 'completed'
-    },
-    {
-      image: 'assets/images/user/avatar-2.jpg',
-      name: this.uiLocale.text('Ashton Cox'),
-      category: 'Project Payment',
-      date: '2023/02/01',
-      time: '02:14 PM',
-      amount: '$520.30',
-      status: 'completed'
-    },
-    {
-      image: 'assets/images/user/avatar-3.jpg',
-      name: this.uiLocale.text('Bradley Greer'),
-      category: 'You Tube Subscribe',
-      date: '2023/01/22',
-      time: '10:32 AM',
-      amount: '$100.00',
-      status: 'pending'
-    },
-    {
-      image: 'assets/images/user/avatar-4.jpg',
-      name: this.uiLocale.text('Brielle Williamson'),
-      category: 'Slary Payment',
-      date: '2023/02/07',
-      time: '09:05 PM',
-      amount: '$760.25',
-      status: 'progress'
-    },
-    {
-      image: 'assets/images/user/avatar-5.jpg',
-      name: this.uiLocale.text('Airi Satou'),
-      category: 'Spotify Subscribe',
-      date: '2023/02/07',
-      time: '09:05 PM',
-      amount: '$60.05',
-      status: 'canceled'
-    }
-  ];
+  ngOnDestroy() {
+    this.dialog?.dismiss();
+  }
+  load() {
+    this.overviewRequest?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.overviewRequest = forkJoin({ overview: this.api.overview(this.year), catalog: this.pricing.catalog() })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.loading = false))
+      )
+      .subscribe({
+        next: ({ overview, catalog }) => {
+          this.overview = overview;
+          this.catalog = catalog;
+        },
+        error: (e) => {
+          this.overview = null;
+          this.error = this.message(e);
+        }
+      });
+  }
+  loadSubscriptions(reset = false) {
+    this.listRequest?.unsubscribe();
+    if (reset) this.page = 1;
+    this.listLoading = true;
+    this.listError = '';
+    this.listRequest = this.api
+      .subscriptions(this.search, this.status, this.plan, this.page - 1)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.listLoading = false))
+      )
+      .subscribe({
+        next: (p) => {
+          this.subscriptions = p.content;
+          this.total = p.totalElements;
+        },
+        error: (e) => {
+          this.subscriptions = [];
+          this.total = 0;
+          this.listError = this.message(e);
+        }
+      });
+  }
+  loadReceipts() {
+    this.receiptsRequest?.unsubscribe();
+    this.receiptsLoading = true;
+    this.receiptsError = '';
+    this.receiptsRequest = this.api
+      .receipts(this.receiptPage - 1)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.receiptsLoading = false))
+      )
+      .subscribe({
+        next: (p) => {
+          this.receipts = p.content;
+          this.receiptTotal = p.totalElements;
+        },
+        error: (e) => {
+          this.receipts = [];
+          this.receiptTotal = 0;
+          this.receiptsError = this.message(e);
+        }
+      });
+  }
+  get selectedPlan() {
+    return this.catalog?.plans.find((p) => p.id === this.createForm.controls.planId.value);
+  }
+  get estimate() {
+    const p = this.selectedPlan;
+    return p && this.catalog
+      ? price(p, this.catalog, this.createForm.controls.apartments.value, this.createForm.controls.cycle.value === 'ANNUAL')
+      : null;
+  }
+  get invalidPlan() {
+    const p = this.selectedPlan,
+      v = this.createForm.getRawValue();
+    if (!p) return true;
+    if (v.custom)
+      return (
+        v.customPrice === null ||
+        v.customPrice < 0 ||
+        (!!v.endDate && v.endDate <= v.startDate) ||
+        (p.id === 'INDIVIDUAL_FREE' && v.customPrice > 0)
+      );
+    return (
+      p.quoteOnly ||
+      (p.maxBuildings !== null && v.buildings > p.maxBuildings) ||
+      (p.maxApartments !== null && v.apartments > p.maxApartments)
+    );
+  }
+  enableCustomization() {
+    if (this.createForm.controls.custom.value && this.createForm.controls.customPrice.value === null)
+      this.createForm.controls.customPrice.setValue(this.estimate?.total ? this.estimate.total / 100 : 0);
+  }
+  openEdit(row: SubscriptionRow, template: TemplateRef<unknown>) {
+    this.openCreate(template);
+    this.editingId = row.id;
+    this.createForm.patchValue({
+      customerId: row.customerId,
+      planId: row.planId,
+      cycle: row.cycle,
+      buildings: row.buildings,
+      apartments: row.apartments,
+      startDate: row.startDate,
+      endDate: row.endDate,
+      custom: true,
+      customPrice: row.grossCents / 100,
+      notes: row.notes || ''
+    });
+    this.createForm.controls.customerId.disable();
+  }
+  get chartMaximum() {
+    return Math.max(1, ...(this.overview?.months.map((m) => m.collectedCents) ?? []));
+  }
+  distribution(id: string) {
+    return this.overview?.plans.find((p) => p.planId === id);
+  }
+  monthDate(month: string) {
+    return month + '-15T12:00:00';
+  }
+  openCreate(template: TemplateRef<unknown>) {
+    this.formError = '';
+    this.editingId = null;
+    this.createForm.controls.customerId.enable();
+    this.customers = [];
+    this.createForm.reset({
+      customerId: 0,
+      planId: 'INDIVIDUAL_PLUS',
+      cycle: 'MONTHLY',
+      buildings: 1,
+      apartments: 5,
+      startDate: this.today,
+      customPrice: null,
+      custom: false,
+      endDate: '',
+      notes: ''
+    });
+    this.dialog = this.modal.open(template, { size: 'lg', centered: true, scrollable: true, backdrop: 'static' });
+    this.dialog.result.catch(() => {});
+    this.customersLoading = true;
+    this.users
+      .getAllUsers()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.customersLoading = false))
+      )
+      .subscribe({ next: (users) => (this.customers = users.filter((u) => !u.deleted)), error: (e) => (this.formError = this.message(e)) });
+  }
+  create() {
+    this.createForm.markAllAsTouched();
+    if (this.saving || this.createForm.invalid || this.invalidPlan) return;
+    const v = this.createForm.getRawValue();
+    this.save(
+      this.api.customize(this.editingId, {
+        customerId: Number(v.customerId),
+        planId: v.planId,
+        cycle: v.cycle,
+        buildings: v.buildings,
+        apartments: v.apartments,
+        startDate: v.startDate,
+        notes: v.notes,
+        requestKey: this.createKey,
+        custom: v.custom,
+        ...(v.custom ? { grossCents: Math.round(v.customPrice! * 100), endDate: v.endDate || undefined } : {})
+      }),
+      'Subscription saved.'
+    );
+  }
+  openReceipt(row: SubscriptionRow, template: TemplateRef<unknown>) {
+    this.selected = row;
+    this.formError = '';
+    this.receiptForm.reset({ amount: row.balanceCents / 100, paidOn: this.today, method: 'BANK', reference: '', confirmed: false });
+    this.receiptForm.controls.amount.setValidators([
+      Validators.required,
+      Validators.min(0.01),
+      Validators.max(row.balanceCents / 100),
+      Validators.pattern(/^\d+(\.\d{1,2})?$/)
+    ]);
+    this.receiptForm.controls.amount.updateValueAndValidity();
+    this.dialog = this.modal.open(template, { centered: true, backdrop: 'static' });
+    this.dialog.result.catch(() => {});
+  }
+  receive() {
+    this.receiptForm.markAllAsTouched();
+    if (this.saving || !this.selected || this.receiptForm.invalid) return;
+    const v = this.receiptForm.getRawValue();
+    if (v.paidOn > this.today) return;
+    this.save(
+      this.api.receive(this.selected.id, {
+        amountCents: Math.round(v.amount! * 100),
+        paidOn: v.paidOn,
+        method: v.method,
+        reference: v.reference.trim(),
+        requestKey: this.receiptKey
+      }),
+      'Receipt recorded.'
+    );
+  }
+  openCancel(row: SubscriptionRow, template: TemplateRef<unknown>) {
+    this.selected = row;
+    this.formError = '';
+    this.dialog = this.modal.open(template, { centered: true, backdrop: 'static' });
+    this.dialog.result.catch(() => {});
+  }
+  cancel() {
+    if (this.selected && !this.saving) this.save(this.api.cancel(this.selected.id), 'Subscription cancelled.');
+  }
+  private save(request: import('rxjs').Observable<unknown>, success: string) {
+    this.saving = true;
+    this.formError = '';
+    request
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.saving = false))
+      )
+      .subscribe({
+        next: () => {
+          this.dialog?.close();
+          this.success = this.locale.text(success);
+          this.load();
+          this.loadSubscriptions();
+          this.loadReceipts();
+        },
+        error: (e) => {
+          this.formError = this.message(e);
+          this.load();
+          this.loadSubscriptions();
+        }
+      });
+  }
+  private message(e: unknown): string {
+    const err = e as { error?: { message?: string; error?: string } };
+    return this.locale.text(err?.error?.message || err?.error?.error || 'Could not load subscription finances. Please try again.');
+  }
 }

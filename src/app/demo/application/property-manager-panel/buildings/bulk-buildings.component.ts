@@ -423,7 +423,8 @@ export class BulkBuildingsComponent {
             : [
                 err?.status === 0 || err?.status >= 500
                   ? this.uiLocale.text('The status of the admission is unknown. Check the list before trying again.')
-                  : err?.error?.message || this.uiLocale.text('The introduction failed. Check the evidence and try again.')
+                  : (err?.error?.error ? this.uiLocale.text(err.error.error) : err?.error?.message) ||
+                    this.uiLocale.text('The introduction failed. Check the evidence and try again.')
               ];
         if (err?.status === 0 || err?.status >= 500) this.uploaded.emit();
       }

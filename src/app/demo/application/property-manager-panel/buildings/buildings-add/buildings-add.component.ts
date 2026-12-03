@@ -238,12 +238,14 @@ export class BuildingsAddComponent implements OnInit {
         this.loading = false;
         // εδώ μετά μπορείς να κάνεις upload PDF αν θες (σε ξεχωριστό endpoint)
         alert(this.uiLocale.text('The apartment building was created!'));
-        this.router.navigate(['/pm/view']); // ή όπου θες
+        this.router.navigate(['/pm/buildings', buildingId]); // ή όπου θες
       },
       error: (err) => {
         console.error(err);
         this.loading = false;
-        this.error = err?.error?.message || this.uiLocale.text('Failed to create apartment building.');
+        this.error =
+          (err?.error?.error ? this.uiLocale.text(err.error.error) : err?.error?.message) ||
+          this.uiLocale.text('Failed to create apartment building.');
       }
     });
   }

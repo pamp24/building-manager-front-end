@@ -1,0 +1,330 @@
+<div class="subscription-heading">
+  <div>
+    <span class="eyebrow">OIKIO</span>
+    <h3>{{ 'My subscription' | translate }}</h3>
+    <p class="text-muted mb-0">{{ 'Your management plan, billing periods and confirmed payments.' | translate }}</p>
+  </div>
+  <a routerLink="/subscription" fragment="subscription-billing" class="btn btn-outline-primary">
+    {{ 'Payment settings' | translate }}
+  </a>
+  <a routerLink="/price" class="btn btn-outline-secondary">{{ 'View pricing' | translate }}</a>
+</div>
+<div *ngIf="success" class="alert alert-success" role="status">{{ success }}</div>
+<div *ngIf="error" class="alert alert-danger" role="alert">
+  {{ error }}
+  <button class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+</div>
+<div *ngIf="loading" class="panel p-4" role="status">{{ 'Loading your subscription...' | translate }}</div>
+<div *ngIf="selectionNotice" class="alert alert-info">{{ selectionNotice }}</div>
+<ng-container *ngIf="summary as s">
+  <section class="panel current-plan mb-4" *ngIf="s.current as current; else noPlan">
+    <div class="current-top">
+      <div>
+        <span class="eyebrow">{{ 'Current plan' | translate }}</span>
+        <h2>{{ planName(current.planId) }}</h2>
+        <span class="status-badge" [class.active]="current.status === 'ACTIVE'">{{ statusLabel(current.status) | translate }}</span>
+      </div>
+      <div class="period-price">
+        <strong>{{ current.grossCents / 100 | currency: 'EUR' }}</strong>
+        <span>{{ (current.cycle === 'ANNUAL' ? 'Annual' : 'Monthly') | translate }} · {{ 'VAT included' | translate }}</span>
+      </div>
+    </div>
+    <div class="plan-details">
+      <div>
+        <span>{{ 'Billing period' | translate }}</span>
+        <strong>{{ current.startDate | date: 'dd/MM/yyyy' }} – {{ current.endDate | date: 'dd/MM/yyyy' }}</strong>
+      </div>
+      <div>
+        <span>{{ 'Buildings' | translate }} / {{ 'Apartments' | translate }}</span>
+        <strong>{{ current.buildings }} / {{ current.apartments }}</strong>
+      </div>
+      <div>
+        <span>{{ 'Paid' | translate }}</span>
+        <strong>{{ current.paidCents / 100 | currency: 'EUR' }}</strong>
+      </div>
+      <div>
+        <span>{{ 'Remaining' | translate }}</span>
+        <strong>{{ current.balanceCents / 100 | currency: 'EUR' }}</strong>
+      </div>
+    </div>
+    <p class="text-muted small mt-3 mb-0">{{ 'The end date is exclusive. Renewals are separate billing periods.' | translate }}</p>
+    <div class="payment-notice" *ngIf="current.balanceCents > 0">
+      <strong>{{ 'Awaiting payment confirmation' | translate }}</strong>
+      <p>
+        {{
+          'Pay securely with a card or PayPal from your profile. Activation and renewal follow the provider confirmation automatically.'
+            | translate
+        }}
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a routerLink="/subscription" fragment="subscription-billing" class="btn btn-sm btn-primary">
+          {{ 'Payment settings' | translate }}
+        </a>
+
+        <button *ngIf="current.cancellable" class="btn btn-sm btn-link text-danger" (click)="confirmCancel(current, cancelDialog)">
+          {{ 'Cancel request' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+  <ng-template #noPlan>
+    <section class="panel empty-plan mb-4">
+      <span class="eyebrow">{{ 'Get started' | translate }}</span>
+      <h4>{{ 'No current subscription' | translate }}</h4>
+      <p class="text-muted mb-0">{{ 'Choose a plan below or review your scheduled subscription.' | translate }}</p>
+    </section>
+  </ng-template>
+  <section class="panel upcoming-plan mb-4" *ngIf="s.upcoming as next">
+    <div>
+      <span class="eyebrow">{{ 'Upcoming subscription' | translate }}</span>
+      <h5>{{ planName(next.planId) }} · {{ (next.cycle === 'ANNUAL' ? 'Annual' : 'Monthly') | translate }}</h5>
+      <p>
+        {{ 'Starts on' | translate }} {{ next.startDate | date: 'dd/MM/yyyy' }} · {{ 'Remaining' | translate }}
+        {{ next.balanceCents / 100 | currency: 'EUR' }}
+      </p>
+      <p class="text-muted small mb-0">
+        {{ 'The scheduled period activates on its start date after full payment confirmation.' | translate }}
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a routerLink="/subscription" fragment="subscription-billing" class="btn btn-sm btn-outline-primary">
+        {{ 'Payment settings' | translate }}
+      </a>
+      <button *ngIf="next.cancellable" class="btn btn-sm btn-outline-danger" (click)="confirmCancel(next, cancelDialog)">
+        {{ 'Cancel request' | translate }}
+      </button>
+    </div>
+  </section>
+  <section class="panel mb-4">
+    <div id="subscription-billing"><app-subscription-renewal-settings /></div>
+    <div class="section-heading">
+      <h5>{{ (s.current ? 'Renew or choose your next plan' : 'Choose your plan') | translate }}</h5>
+      <p>{{ 'Subscription payments are separate from common charges and the building treasury.' | translate }}</p>
+    </div>
+    <div *ngIf="s.automaticRenewal" class="alert alert-info">
+      {{ 'Automatic renewal is managed from the subscription billing section.' | translate }}
+      <a routerLink="/subscription" fragment="subscription-billing">{{ 'Payment settings' | translate }}</a>
+    </div>
+    <div *ngIf="blocked && !s.automaticRenewal" class="alert alert-info">
+      {{ 'You already have an unpaid or scheduled subscription. Review it before choosing another plan.' | translate }}
+    </div>
+    <form [formGroup]="form" (ngSubmit)="confirm(orderDialog)">
+      <div class="plan-options">
+        <button
+          type="button"
+          *ngFor="let p of plans"
+          [class.selected]="form.controls.planId.value === p.id"
+          [attr.aria-pressed]="form.controls.planId.value === p.id"
+          (click)="choose(p.id)"
+        >
+          <strong>{{ planName(p.id) }}</strong>
+          <span>
+            {{ p.quoteOnly ? ('Custom quote' | translate) : p.monthlyBaseCents === 0 ? ('Free' | translate) : ('Paid plans' | translate) }}
+          </span>
+        </button>
+      </div>
+      <div class="selection-fields">
+        <label>
+          {{ 'Billing cycle' | translate }}
+          <select class="form-select" formControlName="cycle">
+            <option value="MONTHLY">{{ 'Monthly' | translate }}</option>
+            <option value="ANNUAL">{{ 'Annual' | translate }} (−{{ (catalog?.annualDiscountBasisPoints || 0) / 100 }}%)</option>
+          </select>
+        </label>
+        <label>
+          {{ 'Buildings' | translate }}
+          <input class="form-control" type="number" formControlName="buildings" min="1" max="100000" step="1" />
+        </label>
+        <label>
+          {{ 'Apartments' | translate }}
+          <input class="form-control" type="number" formControlName="apartments" min="1" max="100000" step="1" />
+        </label>
+      </div>
+      <div class="selection-result" *ngIf="estimate as e">
+        <div>
+          <span>{{ 'Period total (VAT included)' | translate }}</span>
+          <strong>{{ e.total / 100 | currency: 'EUR' }}</strong>
+          <small *ngIf="e.vat !== null">{{ '+ VAT' | translate }}: {{ e.vat / 100 | currency: 'EUR' }}</small>
+        </div>
+        <div>
+          <span>{{ 'Starts on' | translate }}</span>
+          <strong class="start-date">{{ startDate | date: 'dd/MM/yyyy' }}</strong>
+        </div>
+      </div>
+      <p *ngIf="!selectedPlan?.quoteOnly && !canOrder && !blocked" class="text-danger small mt-3">
+        {{ 'Check the building and apartment limits of the selected plan.' | translate }}
+      </p>
+      <p class="text-muted small mt-3">
+        {{ 'Prices are calculated from the current pricing catalog and confirmed by the server when you submit.' | translate }}
+      </p>
+      <a *ngIf="selectedPlan?.quoteOnly; else submitSelection" routerLink="/contact-us" class="btn btn-primary">
+        {{ 'Request a quote' | translate }}
+      </a>
+      <ng-template #submitSelection>
+        <button class="btn btn-primary" type="submit" [disabled]="!canOrder || saving">{{ 'Review selection' | translate }}</button>
+      </ng-template>
+    </form>
+  </section>
+</ng-container>
+<section class="panel mb-4">
+  <div class="section-heading">
+    <h5>{{ 'My billing periods' | translate }}</h5>
+    <p>{{ 'Each renewal has its own price, dates and payment status.' | translate }}</p>
+  </div>
+  <div *ngIf="periodsError" class="alert alert-danger" role="alert">
+    {{ periodsError }}
+    <button class="btn btn-sm btn-outline-danger" (click)="loadPeriods()">{{ 'Retry' | translate }}</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'Plan' | translate }}</th>
+          <th>{{ 'Billing period' | translate }}</th>
+          <th>{{ 'Status' | translate }}</th>
+          <th class="text-end">{{ 'Total' | translate }}</th>
+          <th class="text-end">{{ 'Paid' | translate }}</th>
+          <th class="text-end">{{ 'Remaining' | translate }}</th>
+          <th>{{ 'Actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="periodsLoading">
+          <td colspan="7" class="empty-message">{{ 'Loading...' | translate }}</td>
+        </tr>
+        <ng-container *ngIf="!periodsLoading">
+          <tr *ngFor="let period of periods">
+            <td>
+              <strong>{{ planName(period.planId) }}</strong>
+              <small>{{ (period.cycle === 'ANNUAL' ? 'Annual' : 'Monthly') | translate }}</small>
+            </td>
+            <td class="period-dates">
+              {{ period.startDate | date: 'dd/MM/yyyy' }}
+              <small>{{ period.endDate | date: 'dd/MM/yyyy' }}</small>
+            </td>
+            <td>
+              <span class="status-badge" [class.active]="period.status === 'ACTIVE'">{{ statusLabel(period.status) | translate }}</span>
+            </td>
+            <td class="text-end">{{ period.grossCents / 100 | currency: 'EUR' }}</td>
+            <td class="text-end">{{ period.paidCents / 100 | currency: 'EUR' }}</td>
+            <td class="text-end">{{ period.balanceCents / 100 | currency: 'EUR' }}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" *ngIf="period.cancellable" (click)="confirmCancel(period, cancelDialog)">
+                {{ 'Cancel request' | translate }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!periods.length && !periodsError">
+            <td colspan="7" class="empty-message">{{ 'No billing periods yet.' | translate }}</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+  <ngb-pagination
+    *ngIf="periodTotal > 15"
+    [collectionSize]="periodTotal"
+    [pageSize]="15"
+    [(page)]="periodPage"
+    [maxSize]="3"
+    (pageChange)="loadPeriods()"
+  />
+</section>
+<section class="panel">
+  <div class="section-heading">
+    <h5>{{ 'My subscription payments' | translate }}</h5>
+    <p>{{ 'Confirmed receipts for your Oikio subscription.' | translate }}</p>
+  </div>
+  <div *ngIf="receiptsError" class="alert alert-danger" role="alert">
+    {{ receiptsError }}
+    <button class="btn btn-sm btn-outline-danger" (click)="loadReceipts()">{{ 'Retry' | translate }}</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'Date' | translate }}</th>
+          <th>{{ 'Plan' | translate }}</th>
+          <th>{{ 'Payment Method' | translate }}</th>
+          <th>{{ 'Reference' | translate }}</th>
+          <th class="text-end">{{ 'Amount' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="receiptsLoading">
+          <td colspan="5" class="empty-message">{{ 'Loading...' | translate }}</td>
+        </tr>
+        <ng-container *ngIf="!receiptsLoading">
+          <tr *ngFor="let receipt of receipts">
+            <td>{{ receipt.paidOn | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ planName(receipt.planId) }} #{{ receipt.subscriptionId }}</td>
+            <td>
+              {{
+                (receipt.method === 'PAYPAL'
+                  ? 'Paypal'
+                  : receipt.method === 'VIVA'
+                    ? 'Card'
+                    : receipt.method === 'BANK'
+                      ? 'Bank'
+                      : receipt.method === 'CASH'
+                        ? 'Cash'
+                        : 'Card'
+                ) | translate
+              }}
+            </td>
+            <td class="reference">{{ receipt.reference }}</td>
+            <td class="text-end">{{ receipt.amountCents / 100 | currency: 'EUR' }}</td>
+          </tr>
+          <tr *ngIf="!receipts.length && !receiptsError">
+            <td colspan="5" class="empty-message">{{ 'No subscription payments yet.' | translate }}</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+  <ngb-pagination
+    *ngIf="receiptTotal > 15"
+    [collectionSize]="receiptTotal"
+    [pageSize]="15"
+    [(page)]="receiptPage"
+    [maxSize]="3"
+    (pageChange)="loadReceipts()"
+  />
+</section>
+<ng-template #orderDialog let-modal>
+  <div class="modal-header">
+    <h5>{{ 'Confirm plan selection' | translate }}</h5>
+    <button class="btn-close" [disabled]="saving" [attr.aria-label]="'Close' | translate" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div *ngIf="formError" class="alert alert-danger" role="alert">{{ formError }}</div>
+    <h4>{{ planName(form.controls.planId.value) }}</h4>
+    <p>
+      {{ (form.controls.cycle.value === 'ANNUAL' ? 'Annual' : 'Monthly') | translate }} · {{ form.controls.buildings.value }}
+      {{ 'Buildings' | translate }} / {{ form.controls.apartments.value }} {{ 'Apartments' | translate }}
+    </p>
+    <strong class="confirm-price">{{ (estimate?.total || 0) / 100 | currency: 'EUR' }}</strong>
+    <p>{{ 'Starts on' | translate }} {{ startDate | date: 'dd/MM/yyyy' }}</p>
+    
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" [disabled]="saving" (click)="modal.dismiss()">{{ 'Back' | translate }}</button>
+    <button class="btn btn-primary" [disabled]="saving || !canOrder" (click)="order()">
+      {{ (saving ? 'Saving...' : 'Confirm selection') | translate }}
+    </button>
+  </div>
+</ng-template>
+<ng-template #cancelDialog let-modal>
+  <div class="modal-header">
+    <h5>{{ 'Cancel subscription request' | translate }}</h5>
+  </div>
+  <div class="modal-body">
+    <div *ngIf="formError" class="alert alert-danger" role="alert">{{ formError }}</div>
+    <p>{{ planName(selected?.planId || '') }}</p>
+    <p>{{ 'Cancel this unpaid request? Confirmed payments and active paid subscriptions are managed by Oikio support.' | translate }}</p>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" [disabled]="saving" (click)="modal.dismiss()">{{ 'Back' | translate }}</button>
+    <button class="btn btn-danger" [disabled]="saving" (click)="cancel()">{{ 'Cancel request' | translate }}</button>
+  </div>
+</ng-template>

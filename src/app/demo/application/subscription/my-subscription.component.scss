@@ -1,0 +1,274 @@
+:host {
+  display: block;
+}
+.subscription-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 650;
+  color: var(--bs-primary);
+}
+h3 {
+  margin: 5px 0 8px;
+}
+.panel {
+  padding: 26px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 18px;
+  background: var(--bs-body-bg);
+  min-width: 0;
+}
+.current-plan {
+  background: linear-gradient(120deg, rgba(var(--bs-primary-rgb), 0.055), transparent);
+}
+.current-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.current-top h2 {
+  margin: 8px 0 12px;
+}
+.period-price {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: end;
+}
+.period-price strong {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.period-price span {
+  font-size: 12px;
+  color: var(--bs-secondary-color);
+}
+.plan-details {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 18px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--bs-border-color);
+}
+.plan-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.plan-details span,
+.selection-result span {
+  font-size: 12px;
+  color: var(--bs-secondary-color);
+}
+.plan-details strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.status-badge {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  background: rgba(220, 140, 0, 0.1);
+  color: #ad7200;
+  white-space: nowrap;
+}
+.status-badge.active {
+  background: rgba(22, 136, 120, 0.1);
+  color: #168878;
+}
+.payment-notice {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--bs-body-bg);
+}
+.payment-notice p {
+  font-size: 12px;
+  color: var(--bs-secondary-color);
+  margin: 8px 0 14px;
+}
+.upcoming-plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.upcoming-plan h5 {
+  margin-top: 8px;
+}
+.section-heading {
+  margin-bottom: 22px;
+}
+.section-heading p {
+  font-size: 12px;
+  color: var(--bs-secondary-color);
+  margin: 6px 0 0;
+}
+.empty-plan {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.plan-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.plan-options button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  text-align: start;
+}
+.plan-options button.selected {
+  border-color: var(--bs-primary);
+  background: rgba(var(--bs-primary-rgb), 0.05);
+}
+.plan-options strong {
+  font-size: 17px;
+}
+.plan-options span {
+  font-size: 11px;
+  color: var(--bs-secondary-color);
+}
+.selection-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.selection-fields label {
+  font-size: 12px;
+}
+.selection-fields .form-control,
+.selection-fields .form-select {
+  margin-top: 8px;
+}
+.selection-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding: 20px;
+  background: var(--bs-tertiary-bg);
+  border-radius: 12px;
+}
+.selection-result > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.selection-result strong {
+  font-size: 25px;
+}
+.selection-result .start-date {
+  font-size: 17px;
+}
+.selection-result small {
+  color: var(--bs-secondary-color);
+}
+.table {
+  margin: 0;
+  vertical-align: middle;
+}
+.table th {
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+}
+.table td {
+  font-size: 12px;
+  padding-block: 16px;
+}
+.table td small {
+  display: block;
+  font-size: 11px;
+  color: var(--bs-secondary-color);
+  margin-top: 5px;
+}
+.period-dates {
+  white-space: nowrap;
+}
+.reference {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+}
+.empty-message {
+  padding: 36px !important;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+.table-responsive {
+  min-height: 130px;
+}
+.confirm-price {
+  display: block;
+  font-size: 30px;
+  margin: 18px 0;
+}
+ngb-pagination {
+  display: block;
+  margin-top: 18px;
+}
+@media (max-width: 767px) {
+  .plan-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .selection-fields {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 20px;
+  }
+  .plan-options {
+    gap: 8px;
+  }
+  .plan-options button {
+    padding: 14px;
+  }
+  .plan-options strong {
+    font-size: 14px;
+  }
+  .period-price strong {
+    font-size: 26px;
+  }
+}
+@media (max-width: 400px) {
+  .plan-options {
+    grid-template-columns: 1fr;
+  }
+  .plan-options button {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .period-price {
+    text-align: start;
+  }
+  .plan-details {
+    gap: 18px 12px;
+  }
+}

@@ -21,6 +21,9 @@ export class StatementPaymentComponent implements OnInit {
   @Output() paymentSaved = new EventEmitter<PaymentDTO>();
 
   form!: FormGroup;
+  saving = false;
+  errorMessage = '';
+  private readonly requestKey = crypto.randomUUID();
   fullAmountChecked = true; // ✅ αρχικά επιλεγμένο
   remainingAmount = 0;
 
@@ -34,10 +37,13 @@ export class StatementPaymentComponent implements OnInit {
 
     const total = this.payment?.amountToPay ?? 0;
     const paid = this.payment?.paidAmount ?? 0;
-    this.remainingAmount = total - paid;
+    this.remainingAmount = Math.max(0, Math.round((total - paid) * 100) / 100);
 
     this.form = this.fb.group({
-      paymentAmount: [{ value: this.remainingAmount, disabled: true }, [Validators.required, Validators.min(0.01)]],
+      paymentAmount: [
+        { value: this.remainingAmount, disabled: true },
+        [Validators.required, Validators.min(0.01), Validators.max(this.remainingAmount)]
+      ],
       paymentMethod: ['CASH', Validators.required]
     });
   }
@@ -61,10 +67,12 @@ export class StatementPaymentComponent implements OnInit {
 
   /** ✅ Αποθήκευση πληρωμής */
   save(): void {
+    if (this.saving) return;
+    this.errorMessage = '';
     const formValue = this.form.getRawValue();
     const amount = formValue.paymentAmount;
 
-    if (!amount || amount <= 0) {
+    if (!amount || amount <= 0 || amount > this.remainingAmount || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
       alert(this.uiLocale.text('Please enter a valid amount.'));
       return;
     }
@@ -74,11 +82,12 @@ export class StatementPaymentComponent implements OnInit {
       apartmentId: this.payment.apartmentId,
       statementId: this.payment.statementId,
       amount: amount,
-      paymentMethod: formValue.paymentMethod
+      paymentMethod: formValue.paymentMethod,
+      requestKey: this.requestKey
     };
 
     console.log('📤 Αποστολή πληρωμής:', payload);
+    this.saving = true;
     this.paymentSaved.emit(payload);
-    this.activeModal.close(payload);
   }
 }

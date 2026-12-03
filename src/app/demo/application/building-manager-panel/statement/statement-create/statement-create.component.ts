@@ -1,3 +1,5 @@
+import { EXPENSE_CATEGORIES } from 'src/app/theme/shared/models/expense-categories';
+import { ExpenseReceiptFieldComponent } from 'src/app/theme/shared/components/expense-receipt-field/expense-receipt-field.component';
 import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // angular import
@@ -25,11 +27,11 @@ import { compareApartments } from 'src/app/theme/shared/models/apartment-order';
 import { CommonExpenseStatementService } from 'src/app/theme/shared/service/commonExpensesStatement.service';
 import { CommonExpenseStatement } from 'src/app/theme/shared/models/commonExpenseStatement';
 import { ApartmentService } from '../../../../../theme/shared/service/apartment.service';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 
 @Component({
   selector: 'app-statement-create',
-  imports: [SharedModule],
+  imports: [SharedModule, ExpenseReceiptFieldComponent],
   templateUrl: './statement-create.component.html',
   styleUrl: './statement-create.component.scss',
   providers: [{ provide: NgbDatepickerI18n, useClass: AppDatepickerI18n }]
@@ -37,6 +39,7 @@ import { Observable } from 'rxjs';
 export class StatementCreateComponent implements OnInit, OnChanges {
   private readonly uiLocale = inject(UiLocaleService);
 
+  private issueRequestKey = crypto.randomUUID();
   startDateModel: NgbDate | null = null;
   endDateModel: NgbDate | null = null;
   @Input() buildingId?: number;
@@ -56,17 +59,10 @@ export class StatementCreateComponent implements OnInit, OnChanges {
   currentBuilding: ManagedBuildingDTO | null = null;
   userRole: string | null = null;
 
-  expenseCategories = [
-    { label: this.uiLocale.text('SHARE USERS'), value: 'COMMON' },
-    { label: this.uiLocale.text('HEATING'), value: 'HEATING' },
-    { label: this.uiLocale.text('ELEVATOR'), value: 'ELEVATOR' },
-    { label: this.uiLocale.text('AUTONOMY'), value: 'EQUAL' },
-    { label: this.uiLocale.text('BOILER'), value: 'EQUAL' },
-    { label: this.uiLocale.text('SPECIAL EXPENSES'), value: 'SPECIAL' },
-    { label: this.uiLocale.text('OWNERS'), value: 'EQUAL' },
-    { label: this.uiLocale.text('EXPENDITURE IN EQUAL PARTS'), value: 'EQUAL' },
-    { label: this.uiLocale.text('OTHER EXPENSES'), value: 'EQUAL' }
-  ];
+  readonly expenseCategories = EXPENSE_CATEGORIES;
+  activeUploads = 0;
+  saving = false;
+  saveError = '';
 
   // constructor
   constructor(
@@ -131,8 +127,10 @@ export class StatementCreateComponent implements OnInit, OnChanges {
   }
 
   selectBuilding(building: ManagedBuildingDTO) {
+    if (this.saving || this.activeUploads) return;
     if (this.selectedBuilding && this.selectedBuilding.id !== building.id) {
-      this.items.controls.forEach((item) => item.get('selectedApartmentIds')?.setValue([]));
+      this.items.controls.forEach((item) => item.patchValue({ selectedApartmentIds: [], receiptId: null, receiptName: '' }));
+      this.issueRequestKey = crypto.randomUUID();
     }
     this.selectedApartments = [];
     this.selectedBuilding = building;
@@ -218,6 +216,9 @@ export class StatementCreateComponent implements OnInit, OnChanges {
       category: ['', Validators.required], // <-- ΕΔΩ
       descriptionItem: ['', Validators.required],
       price: [0, Validators.required],
+      expenseAccount: ['CASH', Validators.required],
+      receiptId: [null],
+      receiptName: [''],
       selectedApartmentIds: [[]]
     });
   }
@@ -257,6 +258,8 @@ export class StatementCreateComponent implements OnInit, OnChanges {
     this.statement.total = this.statement.subTotal - discount + taxed;
   }
   onSaveDraft() {
+    if (this.saving || this.activeUploads) return;
+    this.saveError = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       alert(this.uiLocale.text('Please fill out the form!'));
@@ -278,22 +281,28 @@ export class StatementCreateComponent implements OnInit, OnChanges {
 
     console.log('Στέλνω draft payload:', payload);
 
-    this.commonExpenseStatementService.saveDraft(this.selectedBuilding.id, payload).subscribe({
-      next: (saved) => {
-        alert(this.uiLocale.text('Draft saved!'));
-        console.log('Draft:', saved);
-        this.form.reset(); // μηδενίζει τη φόρμα
-        this.items.clear(); // καθαρίζει και τα items
-        this.addItem(); // βάζει ένα κενό item για νέο draft
-      },
-      error: (err) => {
-        console.error('Σφάλμα API:', err);
-        alert(this.uiLocale.text('Error saving draft!'));
-      }
-    });
+    this.saving = true;
+    this.commonExpenseStatementService
+      .saveDraft(this.selectedBuilding.id, payload)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (saved) => {
+          alert(this.uiLocale.text('Draft saved!'));
+          console.log('Draft:', saved);
+          this.form.reset({ discountPercent: 0, taxPercent: 0 }); // μηδενίζει τη φόρμα
+          this.items.clear(); // καθαρίζει και τα items
+          this.addItem(); // βάζει ένα κενό item για νέο draft
+        },
+        error: (err) => {
+          console.error('Σφάλμα API:', err);
+          alert(this.uiLocale.text('Error saving draft!'));
+        }
+      });
   }
 
   onCreateAndSend() {
+    if (this.saving || this.activeUploads) return;
+    this.saveError = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       alert(this.uiLocale.text('Please fill out the form!'));
@@ -361,45 +370,52 @@ export class StatementCreateComponent implements OnInit, OnChanges {
   }
 
   private doCreateAndSend() {
-    if (!this.selectedBuilding) {
+    if (!this.selectedBuilding || this.saving || this.activeUploads) {
       return;
     }
 
     const payload = {
       ...this.form.value,
+      issueRequestKey: this.issueRequestKey,
       subTotal: this.subTotal,
       total: this.total
     };
 
     console.log('Στέλνω payload:', payload);
 
-    this.commonExpenseStatementService.createStatement(this.selectedBuilding.id, payload).subscribe({
-      next: (saved) => {
-        alert(this.uiLocale.text('User status created!'));
-        console.log('Απάντηση API:', saved);
+    this.saving = true;
+    this.commonExpenseStatementService
+      .createStatement(this.selectedBuilding.id, payload)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (saved) => {
+          alert(this.uiLocale.text('User status created!'));
+          console.log('Απάντηση API:', saved);
 
-        // Μηδενισμός φόρμας
-        this.form.reset({
-          code: '',
-          type: 'Νέο',
-          month: '',
-          startDate: '',
-          endDate: '',
-          discountPercent: 0,
-          taxPercent: 0,
-          description: '',
-          items: []
-        });
+          // Μηδενισμός φόρμας
+          this.form.reset({
+            code: '',
+            type: 'Νέο',
+            month: '',
+            startDate: '',
+            endDate: '',
+            discountPercent: 0,
+            taxPercent: 0,
+            description: '',
+            items: []
+          });
 
-        //Προσθέτουμε ξανά ένα κενό item
-        this.items.clear();
-        this.addItem();
-      },
-      error: (err) => {
-        console.error('Σφάλμα API:', err);
-        alert(this.uiLocale.text('Error creating!'));
-      }
-    });
+          //Προσθέτουμε ξανά ένα κενό item
+          this.items.clear();
+          this.addItem();
+          this.issueRequestKey = crypto.randomUUID();
+          this.commonExpenseStatementService.getNextCode(this.selectedBuilding!.id).subscribe((code) => this.form.patchValue({ code }));
+        },
+        error: (err) => {
+          console.error('Σφάλμα API:', err);
+          this.saveError = this.uiLocale.text(err.error?.message || err.error?.error || 'Error creating!');
+        }
+      });
   }
 
   get items(): FormArray {

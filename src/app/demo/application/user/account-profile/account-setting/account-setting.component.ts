@@ -116,6 +116,7 @@ export class AccountSettingComponent implements OnInit, OnChanges {
   }
 
   private loadSelectedBuilding(buildingId: number): void {
+    if(this.activeBuildingId === buildingId && this.building) return;
     this.activeBuildingId = buildingId;
     this.loading = true;
     this.isManager = this.pmView;

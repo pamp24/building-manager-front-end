@@ -1,5 +1,6 @@
 export interface PaymentDTO {
   id?: number;
+  requestKey?: string;
   userFullName?: string;
   userId: number;
   statementId: number;

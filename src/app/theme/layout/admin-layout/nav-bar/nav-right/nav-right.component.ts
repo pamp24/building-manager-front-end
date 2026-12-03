@@ -31,6 +31,7 @@ import {
   MessageOutline,
   PhoneOutline,
   CheckCircleOutline,
+  CheckSquareOutline,
   CloseOutline,
   LogoutOutline,
   EditOutline,
@@ -91,6 +92,7 @@ export class NavRightComponent implements OnInit {
         SettingOutline,
         PhoneOutline,
         CheckCircleOutline,
+        CheckSquareOutline,
         CloseOutline,
         LogoutOutline,
         EditOutline,
@@ -207,60 +209,51 @@ export class NavRightComponent implements OnInit {
     }
   ];
 
-  profile = [
-    {
-      icon: 'profile',
-      title: this.uiLocale.text('Apartment Building Profile'),
-      url: '/user/account-profile'
-    },
-    {
-      icon: 'user',
-      title: this.uiLocale.text('Personal profile'),
-      url: '/user/user-profile'
-    },
-    // {
-    //   icon: 'edit',
-    //   title: 'Social Profile'
-    // },
-    {
-      icon: 'calendar',
-      title: this.uiLocale.text('Calendar'),
-      url: '/calendar'
-    },
-    {
-      icon: 'line-chart',
-      title: this.uiLocale.text('Votes'),
-      url: '/polls'
-    },
-    {
-      icon: 'wallet',
-      title: this.uiLocale.text('Pricing'),
-      url: '/price'
-    }
-  ];
+  get profile() {
+    return [
+      {
+        icon: 'profile',
+        title: this.uiLocale.text(
+          this.authenticationService.currentUserValue?.role === 'PropertyManager' ? 'Company Profile' : 'Apartment Building Profile'
+        ),
+        url: this.authenticationService.currentUserValue?.role === 'PropertyManager' ? '/user/company-profile' : '/user/account-profile'
+      },
+      {
+        icon: 'user',
+        title: this.uiLocale.text('Personal profile'),
+        url: '/user/user-profile'
+      },
+      // {
+      //   icon: 'edit',
+      //   title: 'Social Profile'
+      // },
+      {
+        icon: 'calendar',
+        title: this.uiLocale.text('Calendar'),
+        url: '/calendar'
+      },
+      {
+        icon: 'check-square',
+        title: this.uiLocale.text('Votes'),
+        url: '/polls'
+      },
+      {
+        icon: 'wallet',
+        title: this.uiLocale.text('Pricing'),
+        url: '/price'
+      },
+      ...(['BuildingManager', 'PropertyManager'].includes(this.authenticationService.currentUserValue?.role || '')
+        ? [{ icon: 'wallet', title: this.uiLocale.text('My subscription'), url: '/subscription' }]
+        : [])
+    ].filter(item => this.authenticationService.currentUserValue?.role !== 'Admin' || item.url !== '/user/account-profile');
+  }
 
   setting = [
-    {
-      icon: 'question-circle',
-      title: this.uiLocale.text('Support'),
-      url: '/helpdesk/ticket/create'
-    },
-    {
-      icon: 'user',
-      title: this.uiLocale.text('Account Settings')
-    },
-    {
-      icon: 'lock',
-      title: this.uiLocale.text('Privacy Center')
-    },
-    {
-      icon: 'comment',
-      title: this.uiLocale.text('Feedback')
-    },
-    {
-      icon: 'unordered-list',
-      title: this.uiLocale.text('History')
-    }
+    { icon: 'user', title: this.uiLocale.text('Account Settings'), url: '/user/user-profile', params: { settings: 1 } },
+    { icon: 'lock', title: this.uiLocale.text('Change Code'), url: '/user/user-profile', params: { security: 1 } },
+    { icon: 'credit-card', title: this.uiLocale.text('Payments'), url: '/user/user-profile', params: { payments: 1 } },
+    { icon: 'question-circle', title: this.uiLocale.text('Support'), url: '/helpdesk/ticket/create', params: {} },
+    { icon: 'lock', title: this.uiLocale.text('Privacy Center'), url: '/privacy', params: {} }
   ];
 
   messageList = [

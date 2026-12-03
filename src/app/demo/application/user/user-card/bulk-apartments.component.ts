@@ -304,7 +304,8 @@ export class BulkApartmentsComponent {
             : [
                 err?.status === 0 || err?.status >= 500
                   ? this.uiLocale.text('The status of the admission is unknown. Check the list before trying again.')
-                  : err?.error?.message || this.uiLocale.text('The introduction failed.')
+                  : (err?.error?.error ? this.uiLocale.text(err.error.error) : err?.error?.message) ||
+                    this.uiLocale.text('The introduction failed.')
               ];
         if (err?.status === 0 || err?.status >= 500) this.uploaded.emit();
       }

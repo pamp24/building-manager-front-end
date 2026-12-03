@@ -3,6 +3,8 @@ import { CommonExpenseAllocation } from './CommonExpenseAllocation';
 export interface CommonExpenseStatement {
   id?: number;
   code: string;
+  expenseAccount?: 'BANK' | 'CASH';
+  issueRequestKey?: string;
   type: string;
   month: string;
   startDate: string;
@@ -17,7 +19,7 @@ export interface CommonExpenseStatement {
   buildingId?: number;
   isPaid?: boolean;
   hasPayments?: boolean;
-  
+
   status?: 'PAID' | 'EXPIRED' | 'DRAFT' | 'ISSUED' | 'CLOSED';
   createdAt?: string;
   allocations?: CommonExpenseAllocation[];
@@ -27,7 +29,10 @@ export interface CommonExpenseStatement {
 export interface CommonExpenseItem {
   id?: number;
   category: string;
+  expenseAccount?: 'BANK' | 'CASH';
   descriptionItem: string;
+  receiptId?: string | null;
+  receiptName?: string;
   quantity: number;
   price: number;
   selectedApartmentIds?: number[] | null;

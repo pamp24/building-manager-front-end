@@ -72,13 +72,14 @@
     </div>
   </li>
   <!-- Notification Dropdown -->
-  <li class="dropdown pc-h-item" ngbDropdown #notificationDrop="ngbDropdown">
+  <li class="dropdown pc-h-item" ngbDropdown #notificationDrop="ngbDropdown" (openChange)="$event && notificationList.load()">
     <a href="javascript:" class="pc-head-link dropdown-toggle arrow-none me-0" ngbDropdownToggle>
       <i antIcon type="bell" theme="outline"></i>
       <span class="badge bg-primary pc-h-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
     </a>
 
     <app-notification-dropdown
+      #notificationList
       (closeDropdown)="notificationDrop.close()"
       (unreadCountChange)="unreadCount = $event"
     ></app-notification-dropdown>
@@ -179,13 +180,13 @@
             {{ 'Profile' | translate }}
           </a>
           <ng-template ngbNavContent>
-            @for (task of profile; track task) {
-              <div>
+            @for (task of profile; track task.url) {
+              @if (task.url && task.title && task.icon) {
                 <a [routerLink]="task.url" class="dropdown-item">
                   <i class="text-muted" antIcon theme="outline" [type]="task.icon"></i>
                   <span>{{ task.title }}</span>
                 </a>
-              </div>
+              }
             }
             <div>
               <a href="javascript:" class="dropdown-item" (click)="logout()">
@@ -201,13 +202,15 @@
             {{ 'Setting' | translate }}
           </a>
           <ng-template ngbNavContent>
-            @for (task of setting; track task) {
-              <div>
-                <a href="javascript:" class="dropdown-item">
+            @for (task of setting; track task.title) {
+              @if (
+                task.url && task.title && task.icon && !(authenticationService.currentUserValue?.role === 'Admin' && task.params.payments)
+              ) {
+                <a [routerLink]="task.url" [queryParams]="task.params" class="dropdown-item">
                   <i class="text-muted" antIcon theme="outline" type="{{ task.icon }}"></i>
                   <span>{{ task.title }}</span>
                 </a>
-              </div>
+              }
             }
           </ng-template>
         </li>

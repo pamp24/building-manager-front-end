@@ -19,7 +19,16 @@ const routes: Routes = [
         path: 'default',
         loadComponent: () => import('./default/default.component').then((c) => c.DefaultComponent),
         data: {
-          role: [Role.Admin, Role.User, Role.PropertyManager, Role.BuildingManager, Role.Owner, Role.Resident]
+          role: [
+            Role.Admin,
+            Role.User,
+            Role.PropertyManager,
+            Role.BuildingManager,
+            Role.Owner,
+            Role.Resident,
+            Role.PropertyAgent,
+            Role.AdminAgent
+          ]
         }
       },
       // {
