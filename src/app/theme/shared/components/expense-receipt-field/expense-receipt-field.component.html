@@ -1,0 +1,50 @@
+<div class="receipt-actions">
+  <input
+    #receiptInput
+    type="file"
+    hidden
+    accept=".pdf,.jpg,.jpeg,.png"
+    [attr.aria-label]="'Payment receipt (optional)' | translate"
+    [disabled]="disabled || uploading || !buildingId"
+    (change)="upload($event)"
+  />
+  <button
+    type="button"
+    class="avatar avatar-s btn-link-primary btn-pc-default receipt-action"
+    [attr.aria-label]="'Payment receipt (optional)' | translate"
+    [ngbTooltip]="('Payment receipt (optional)' | translate) + ' · ' + ('PDF, JPG or PNG, up to 10 MB.' | translate)"
+    [disabled]="disabled || uploading || !buildingId"
+    (click)="receiptInput.click()"
+  >
+    <i *ngIf="!uploading" antIcon type="paper-clip" theme="outline" class="f-20 d-flex"></i>
+    <span
+      *ngIf="uploading"
+      class="spinner-border spinner-border-sm"
+      role="status"
+      [attr.aria-label]="'Uploading receipt' | translate"
+    ></span>
+  </button>
+  <ng-container *ngIf="item.get('receiptId')?.value">
+    <button
+      type="button"
+      class="avatar avatar-s btn-link-success btn-pc-default receipt-action"
+      [attr.aria-label]="item.get('receiptName')?.value"
+      [ngbTooltip]="item.get('receiptName')?.value"
+      [disabled]="downloading"
+      (click)="download()"
+    >
+      <i antIcon type="file-done" theme="outline" class="f-20 d-flex"></i>
+    </button>
+    <button
+      type="button"
+      class="avatar avatar-s btn-link-secondary btn-pc-default receipt-action"
+      [attr.aria-label]="'Remove' | translate"
+      [ngbTooltip]="'Remove' | translate"
+      [disabled]="disabled || uploading"
+      (click)="remove()"
+    >
+      <i antIcon type="close" theme="outline" class="f-16 d-flex"></i>
+    </button>
+  </ng-container>
+</div>
+<small *ngIf="error" class="text-danger d-block receipt-error" role="alert">{{ error }}</small>

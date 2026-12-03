@@ -1,3 +1,4 @@
+import { AuthenticationService } from 'src/app/theme/shared/service/authentication.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -24,6 +25,11 @@ import {
 })
 export class PublicPricingComponent {
   private pricing = inject(PricingService);
+  private readonly auth = inject(AuthenticationService);
+  get canManageSubscription() {
+    return this.auth.isLoggedIn() && ['BuildingManager', 'PropertyManager'].includes(this.auth.currentUserValue?.role || '');
+  }
+
   catalog: PricingCatalog | null = null;
   error = false;
   type: 'individual' | 'business' = 'individual';
@@ -37,6 +43,7 @@ export class PublicPricingComponent {
   readonly planName = planName;
   readonly price = price;
   constructor() {
+    if (this.auth.currentUserValue?.role === 'PropertyManager') this.type = 'business';
     this.load();
   }
   load() {

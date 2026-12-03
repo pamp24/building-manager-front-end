@@ -71,7 +71,7 @@
               <app-role></app-role>
             </ng-template>
           </li>
-          <li [ngbNavItem]="6">
+          <li *ngIf="hasRole('BuildingManager') || hasRole('PropertyManager')" [ngbNavItem]="6">
             <a ngbNavLink>
               <div class="d-flex align-items-center">
                 <i antIcon type="setting" theme="outline" class="me-2 f-14"></i>

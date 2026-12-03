@@ -1,296 +1,421 @@
-<div class="row">
-  <div class="col-md-5 col-xxl-4">
-    <app-card [showHeader]="false">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h5 class="mb-0">{{ 'My Card' | translate }}</h5>
-        <div ngbDropdown placement="bottom-end">
-          <a class="avatar avatar-s btn-link-secondary arrow-none" ngbDropdownToggle>
-            <i class="f-18" antIcon type="more" theme="outline"></i>
-          </a>
-          <div ngbDropdownMenu>
-            <a ngbDropdownItem>{{ 'Today' | translate }}</a>
-            <a ngbDropdownItem>{{ 'Weekly' | translate }}</a>
-            <a ngbDropdownItem>{{ 'Monthly' | translate }}</a>
-          </div>
-        </div>
-      </div>
-      <app-card [showHeader]="false" cardClass="overflow-hidden my-card">
-        <div class="d-flex">
-          <div class="flex-grow-1 me-3">
-            <p class="text-white text-sm text-opacity-50 mb-0">{{ 'CARD NAME' | translate }}</p>
-            <h5 class="text-white">{{ 'Jonh Smith' | translate }}</h5>
-          </div>
-          <div class="flex-shrink-0">
-            <img src="assets/images/widget/img-card-master.svg" alt="img" class="img-fluid" />
-          </div>
-        </div>
-        <h4 class="text-white my-3">**** **** **** **** 8361</h4>
-        <div class="row">
-          <div class="col-auto">
-            <p class="text-white text-sm text-opacity-50 mb-0">{{ 'EXP' | translate }}</p>
-            <h6 class="text-white mb-0">7/30</h6>
-          </div>
-          <div class="col-auto">
-            <p class="text-white text-sm text-opacity-50 mb-0">{{ 'CVV' | translate }}</p>
-            <h6 class="text-white mb-0">455</h6>
-          </div>
-        </div>
-      </app-card>
-      <div class="text-center mt-3">
-        <h3 class="mb-1">$1.480.000</h3>
-        <p class="text-muted mb-0">{{ 'Total Balance' | translate }}</p>
-      </div>
-    </app-card>
-    <app-card [showHeader]="false" [padding]="0">
-      <div class="d-flex align-items-center justify-content-between p-3">
-        <h5 class="mb-0">{{ 'Transactions' | translate }}</h5>
-        <div ngbDropdown placement="bottom-end">
-          <a class="avatar avatar-s btn-link-secondary arrow-none" href="javascript:" ngbDropdownToggle>
-            <i class="f-18" antIcon type="more" theme="outline"></i>
-          </a>
-          <div ngbDropdownMenu>
-            <a ngbDropdownItem>{{ 'Today' | translate }}</a>
-            <a ngbDropdownItem>{{ 'Weekly' | translate }}</a>
-            <a ngbDropdownItem>{{ 'Monthly' | translate }}</a>
-          </div>
-        </div>
-      </div>
-      <ul class="list-group list-group-flush">
-        @for (list of transactionsList; track list) {
-          <li class="list-group-item px-3">
-            <div class="d-flex align-items-center">
-              <div class="flex-shrink-0">
-                <div class="avatar avatar-s border {{ list.background }}">{{ list.icon }}</div>
-              </div>
-              <div class="flex-grow-1 ms-3">
-                <div class="row g-1">
-                  <div class="col-6">
-                    <h6 class="mb-0">{{ list.title }}</h6>
-                    <p class="text-muted mb-0">
-                      <small>{{ list.description }}</small>
-                    </p>
-                  </div>
-                  <div class="col-6 text-end">
-                    <h6 class="mb-1">{{ list.amount }}</h6>
-                    <p class="{{ list.status_color }} mb-0">
-                      <i class="{{ list.progress }}"></i>
-                      {{ list.percentage }}%
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </li>
-        }
-      </ul>
-    </app-card>
+<div class="finance-heading">
+  <div>
+    <span class="eyebrow">OIKIO</span>
+    <h3>{{ 'Subscriptions and revenue' | translate }}</h3>
+    <p class="text-muted mb-0">{{ 'Platform subscription receipts and billing periods.' | translate }}</p>
   </div>
-  <div class="col-md-7 col-xxl-8">
-    <div class="row">
-      <div class="col-md-6 col-xxl-4">
-        <app-transactions-chart [seriesData]="[20, 10, 18, 12, 25, 10, 20]" [colors]="['#52c41a']" />
-      </div>
-      <div class="col-md-6 col-xxl-4">
-        <app-transactions-chart [seriesData]="[20, 15, 24, 18, 20, 10, 25]" [colors]="['#52c41a']" />
-      </div>
-      <div class="col-md-12 col-xxl-4">
-        <app-transactions-chart [seriesData]="[20, 10, 18, 12, 25, 10, 20]" [colors]="['#ff4d4f']" />
-      </div>
-    </div>
-    <app-cash-flow-chart />
-    <app-card [showHeader]="false">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h5 class="mb-0">{{ 'Where your money go ?' | translate }}</h5>
-        <button class="btn btn-sm btn-primary">
-          <div class="d-flex align-items-center">
-            <i class="me-2 d-flex" antIcon type="plus" theme="outline"></i>
-            <span>{{ 'Add New' | translate }}</span>
-          </div>
-        </button>
-      </div>
-      <div class="row g-3">
-        @for (item of moneyGoList; track item) {
-          <div class="col-md-6 col-xxl-3">
-            <app-card [showHeader]="false" [padding]="14" cardClass="border mb-0 shadow-none">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <img src="{{ item.image }}" alt="img" class="img-fluid" />
-                <div ngbDropdown placement="bottom-end">
-                  <a class="avatar avatar-xs btn-link-secondary arrow-none" href="javascript:" ngbDropdownToggle>
-                    <i class="f-18" antIcon type="more" theme="outline"></i>
-                  </a>
-                  <div ngbDropdownMenu>
-                    <a ngbDropdownItem>{{ 'Today' | translate }}</a>
-                    <a ngbDropdownItem>{{ 'Weekly' | translate }}</a>
-                    <a ngbDropdownItem>{{ 'Monthly' | translate }}</a>
-                  </div>
-                </div>
-              </div>
-              <h6 class="mb-3">{{ item.title }}</h6>
-              <div class="bg-dark p-3 pt-4 rounded">
-                <div class="progress bg-white bg-opacity-25" style="height: 6px">
-                  <div class="progress-bar bg-white" [style.width.%]="item.progress"></div>
-                </div>
-                <div class="d-flex align-items-center justify-content-between mt-2">
-                  <p class="mb-0 text-white text-opacity-75 text-sm">{{ item.progress }}%</p>
-                  <p class="mb-0 text-white text-opacity-75 text-sm">{{ item.total }}</p>
-                </div>
-              </div>
-            </app-card>
-          </div>
-        }
-      </div>
-    </app-card>
-  </div>
-  <div class="col-md-12 col-xxl-4">
-    <app-card [showHeader]="false">
-      <h5 class="mb-3">{{ 'Accounts' | translate }}</h5>
-      <div class="row g-3">
-        @for (card of accountCardList; track card) {
-          <div class="col-12">
-            @if (card.addNewCard === true) {
-              <input class="form-control d-none" type="file" id="formFile" />
-              <label for="formFile" class="form-label d-block mb-0">
-                <app-card [showHeader]="false" cardClass="shadow-none border mb-0" blockClass="text-center" [padding]="16">
-                  <span class="d-flex align-items-center justify-content-center gap-2 flex-column">
-                    <span class="avatar avatar-s bg-dark text-white rounded-circle">
-                      <i class="f-18 d-flex" antIcon type="plus" theme="outline"></i>
-                    </span>
-                    <span class="text-muted">{{ 'Add to Account' | translate }}</span>
-                  </span>
-                </app-card>
-              </label>
-            } @else {
-              <app-card [showHeader]="false" cardClass="shadow-none border mb-0" [padding]="16">
-                <div class="d-flex align-items-center">
-                  <div class="flex-shrink-0">
-                    <img src="{{ card.image }}" alt="img" class="img-fluid" />
-                  </div>
-                  <div class="flex-grow-1 ms-3">
-                    <div class="d-flex align-items-center justify-content-center gap-2 text-success">
-                      <i class="ti ti-circle f-10"></i>
-                      <p class="mb-0">{{ 'Active' | translate }}</p>
-                    </div>
-                  </div>
-                  <div class="flex-shrink-0">
-                    <h6 class="mb-0">12,920.000</h6>
-                    <p class="mb-0">{{ 'US Dollar' | translate }}</p>
-                  </div>
-                </div>
-              </app-card>
-            }
-          </div>
-        }
-      </div>
-    </app-card>
-  </div>
-  <div class="col-md-6 col-xxl-4">
-    <app-card [cardTitle]="'Quick Transfer' | translate" headerClass="pb-0 border-bottom-0" blockClass="py-3">
-      <div class="d-flex align-items-center justify-content-between gap-2 my-3">
-        @for (list of userList; track list) {
-          @if (list.newUserAdd === true) {
-            <a href="javascript:" class="avatar border border-secondary rounded-circle btn-light-secondary">
-              <i class="feather icon-plus f-20"></i>
-            </a>
-          } @else {
-            <a href="javascript:" class="avatar overflow-x-auto">
-              <img class="rounded-circle img-fluid" src="{{ list.image }}" alt="User image" />
-            </a>
-          }
-        }
-      </div>
-      <h5 class="my-2">{{ 'Recent Transfer' | translate }}</h5>
-      <ul class="list-group list-group-flush">
-        @for (list of recentTransfer; track list; let last = $last) {
-          <li class="list-group-item bg-transparent px-0 border-0" [ngClass]="{ 'pb-1': last }">
-            <div class="d-flex align-items-center">
-              <div class="flex-shrink-0">
-                <div class="avatar avatar-s border rounded" [ngClass]="backgroundColor">
-                  <img src="{{ list.image }}" alt="img" class="wid-25 rounded-circle" />
-                </div>
-              </div>
-              <div class="flex-grow-1 ms-3">
-                <div class="row g-1">
-                  <div class="col-6">
-                    <h6 class="mb-0">{{ list.name }}</h6>
-                    <p class="text-muted mb-0">{{ list.date }}</p>
-                  </div>
-                  <div class="col-6 text-end">
-                    <h5 class="mb-1 {{ list.color }}">{{ list.amount }}</h5>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </li>
-        }
-      </ul>
-    </app-card>
-  </div>
-  <div class="col-md-6 col-xxl-4">
-    <app-category-chart />
-  </div>
-  <div class="col-sm-12">
-    <app-card [cardTitle]="'Transaction History' | translate" [padding]="0">
-      <ng-template #headerOptionsTemplate>
-        <button class="btn btn-sm btn-link-primary">{{ 'View All' | translate }}</button>
-      </ng-template>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead>
-            <tr>
-              <th>{{ 'USER NAME' | translate }}</th>
-              <th>{{ 'CATEGORY' | translate }}</th>
-              <th>{{ 'DATE/TIME' | translate }}</th>
-              <th>{{ 'AMOUNT' | translate }}</th>
-              <th>{{ 'STATUS' | translate }}</th>
-              <th>{{ 'ACTIONS' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (history of transactionsHistoryList; track history) {
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center">
-                    <div class="flex-shrink-0">
-                      <img src="{{ history.image }}" alt="user image" class="img-radius wid-40" />
-                    </div>
-                    <div class="flex-grow-1 ms-3">
-                      <h6 class="mb-0">{{ history.name }}</h6>
-                    </div>
-                  </div>
-                </td>
-                <td>{{ history.category }}</td>
-                <td>
-                  {{ history.date }}
-                  <span class="text-muted text-sm d-block">{{ history.time }}</span>
-                </td>
-                <td>{{ history.amount }}</td>
-                <td>
-                  @if (history.status === 'completed') {
-                    <span class="badge text-bg-success text-sm">{{ 'Completed' | translate }}</span>
-                  } @else if (history.status === 'pending') {
-                    <span class="badge text-bg-warning text-sm">{{ 'Pending' | translate }}</span>
-                  } @else if (history.status === 'canceled') {
-                    <span class="badge text-bg-danger text-sm">{{ 'Canceled' | translate }}</span>
-                  } @else if (history.status === 'progress') {
-                    <span class="badge text-bg-primary text-sm">{{ 'In Progress' | translate }}</span>
-                  }
-                </td>
-                <td>
-                  <a href="javascript:" class="avatar avatar-xs btn-link-secondary">
-                    <i class="f-18 d-flex" antIcon type="eye" theme="outline"></i>
-                  </a>
-                  <a href="javascript:" class="avatar avatar-xs btn-link-secondary mx-1">
-                    <i class="f-18 d-flex" antIcon type="edit" theme="outline"></i>
-                  </a>
-                  <a href="javascript:" class="avatar avatar-xs btn-link-secondary">
-                    <i class="f-18 d-flex" antIcon type="delete" theme="outline"></i>
-                  </a>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </app-card>
+  <div class="d-flex gap-2 flex-wrap">
+    <a routerLink="/price" class="btn btn-outline-secondary">{{ 'View pricing' | translate }}</a>
+    <button class="btn btn-primary" [disabled]="loading || !catalog" (click)="openCreate(createDialog)">
+      {{ 'New subscription' | translate }}
+    </button>
   </div>
 </div>
+<div *ngIf="success" class="alert alert-success" role="status">{{ success }}</div>
+<div *ngIf="error" class="alert alert-danger" role="alert">
+  {{ error }}
+  <button class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+</div>
+<div *ngIf="loading" class="card p-4" role="status">{{ 'Loading subscription finances...' | translate }}</div>
+<ng-container *ngIf="overview as o">
+  <div class="summary-grid">
+    <div class="metric">
+      <span>{{ 'Collected this month' | translate }}</span>
+      <strong>{{ o.collectedThisMonthCents / 100 | currency: 'EUR' }}</strong>
+      <small>{{ o.asOf | date: 'MMMM yyyy' }}</small>
+    </div>
+    <div class="metric">
+      <span>{{ 'Collected in selected year' | translate }}</span>
+      <strong>{{ o.collectedYearCents / 100 | currency: 'EUR' }}</strong>
+      <small>{{ o.year }}</small>
+    </div>
+    <div class="metric accent">
+      <span>{{ 'Monthly equivalent' | translate }}</span>
+      <strong>{{ o.monthlyEquivalentCents / 100 | currency: 'EUR' }}</strong>
+      <small>{{ 'Active paid subscriptions, including VAT' | translate }}</small>
+    </div>
+    <div class="metric">
+      <span>{{ 'Active subscriptions' | translate }}</span>
+      <strong>{{ o.activeSubscriptions }}</strong>
+      <small>{{ 'Paid plans' | translate }}: {{ o.paidSubscriptions }} · {{ 'Free' | translate }}: {{ o.freeSubscriptions }}</small>
+    </div>
+    <div class="metric">
+      <span>{{ 'Awaiting payment' | translate }}</span>
+      <strong>{{ o.pendingSubscriptions }}</strong>
+      <small>{{ 'Current billing periods' | translate }}</small>
+    </div>
+    <div class="metric">
+      <span>{{ 'Expiring within 30 days' | translate }}</span>
+      <strong>{{ o.expiringSoon }}</strong>
+      <small>{{ 'Active billing periods' | translate }}</small>
+    </div>
+  </div>
+  <div class="d-flex gap-3 flex-wrap text-muted small mb-4">
+    <span>{{ 'Scheduled' | translate }}: {{ o.scheduledSubscriptions }}</span>
+    <span>{{ 'Expired' | translate }}: {{ o.expiredSubscriptions }}</span>
+    <span>{{ 'Cancelled' | translate }}: {{ o.cancelledSubscriptions }}</span>
+    <span>{{ 'As of' | translate }} {{ o.asOf | date: 'dd/MM/yyyy' }}</span>
+  </div>
+  <ng-template #unavailableAnalytics>—</ng-template>
+  <app-subscription-analytics [year]="year" (reportChange)="analytics = $event" />
+  <section class="finance-card mb-4">
+    <div class="section-heading">
+      <div>
+        <h5>{{ 'Subscription receipts by month' | translate }}</h5>
+        <p>{{ 'Confirmed collections, including VAT. Annual fees appear in the month received.' | translate }}</p>
+      </div>
+      <label class="year-filter">
+        {{ 'Year' | translate }}
+        <input
+          class="form-control"
+          type="number"
+          min="2000"
+          max="2100"
+          [(ngModel)]="year"
+          (change)="year >= 2000 && year <= 2100 && load()"
+        />
+      </label>
+    </div>
+    <div class="revenue-chart" role="img" [attr.aria-label]="'Subscription receipts by month' | translate">
+      <div class="chart-column" *ngFor="let month of o.months">
+        <span class="chart-value">{{ month.collectedCents / 100 | currency: 'EUR' : 'symbol' : '1.0-2' }}</span>
+        <div class="bar-track"><div class="revenue-bar" [style.height.%]="(month.collectedCents / chartMaximum) * 100"></div></div>
+        <span class="chart-label">{{ monthDate(month.month) | date: 'MMM' }}</span>
+      </div>
+    </div>
+    <p *ngIf="!o.collectedYearCents" class="empty-message">{{ 'No subscription receipts for this year.' | translate }}</p>
+  </section>
+  <section class="finance-card mb-4">
+    <div class="section-heading">
+      <div>
+        <h5>{{ 'Subscriptions by plan' | translate }}</h5>
+        <p>{{ 'The same plans and prices as the public pricing page.' | translate }}</p>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ 'Plan' | translate }}</th>
+            <th>{{ 'Audience' | translate }}</th>
+            <th>{{ 'Published monthly price' | translate }}</th>
+            <th class="text-end">{{ 'Active' | translate }}</th>
+            <th>{{ 'Share of active customers' | translate }}</th>
+            <th class="text-end">{{ 'Awaiting payment' | translate }}</th>
+            <th class="text-end">{{ 'First upgrade from Free' | translate }}</th>
+            <th class="text-end">{{ 'Monthly equivalent' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of catalog?.plans">
+            <td>
+              <strong>{{ planName(p.id) | translate }}</strong>
+            </td>
+            <td>{{ (p.id.startsWith('BUSINESS_') ? 'Business' : 'Individual') | translate }}</td>
+            <td>
+              <ng-container *ngIf="!p.quoteOnly; else agreed">
+                {{ (p.monthlyBaseCents || 0) / 100 | currency: 'EUR' }}
+                <small class="text-muted">{{ (p.taxTreatment === 'EXCLUSIVE' ? '+ VAT' : 'VAT included') | translate }}</small>
+                <small class="d-block text-muted" *ngIf="p.extraApartmentMonthlyCents">
+                  + {{ p.extraApartmentMonthlyCents / 100 | currency: 'EUR' }} / {{ 'Extra apartment' | translate }}
+                </small>
+              </ng-container>
+              <ng-template #agreed>{{ 'Custom quote' | translate }}</ng-template>
+            </td>
+            <td class="text-end">{{ planAnalytics(p.id)?.activeCustomers ?? distribution(p.id)?.active ?? 0 }}</td>
+            <td>
+              <ng-container *ngIf="analytics; else unavailableAnalytics">
+                {{ planAnalytics(p.id)?.share || 0 | number: '1.0-2' }}%
+                <div class="progress mt-2" style="height: 6px">
+                  <div class="progress-bar" [style.width.%]="planAnalytics(p.id)?.share || 0"></div>
+                </div>
+              </ng-container>
+            </td>
+            <td class="text-end">
+              <ng-container *ngIf="analytics; else unavailableAnalytics">{{ planAnalytics(p.id)?.pendingPeriods || 0 }}</ng-container>
+            </td>
+            <td class="text-end">
+              <ng-container *ngIf="analytics; else unavailableAnalytics">{{ planAnalytics(p.id)?.upgradedCustomers || 0 }}</ng-container>
+            </td>
+            <td class="text-end">{{ (distribution(p.id)?.monthlyEquivalentCents || 0) / 100 | currency: 'EUR' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ng-container>
+<section class="finance-card mb-4">
+  <div class="section-heading">
+    <div>
+      <h5>{{ 'Subscription register' | translate }}</h5>
+      <p>{{ 'Each row is one billing period. End dates are exclusive.' | translate }}</p>
+    </div>
+  </div>
+  <form class="filters" (ngSubmit)="loadSubscriptions(true)">
+    <label>
+      <span>{{ 'Search customer' | translate }}</span>
+      <input class="form-control" name="search" [(ngModel)]="search" [placeholder]="'Name or email' | translate" />
+    </label>
+    <label>
+      <span>{{ 'Status' | translate }}</span>
+      <select class="form-select" name="status" [(ngModel)]="status">
+        <option value="">{{ 'All' | translate }}</option>
+        <option *ngFor="let s of ['ACTIVE', 'PENDING', 'SCHEDULED', 'EXPIRED', 'CANCELLED']" [value]="s">
+          {{ statusLabel(s) | translate }}
+        </option>
+      </select>
+    </label>
+    <label>
+      <span>{{ 'Plan' | translate }}</span>
+      <select class="form-select" name="plan" [(ngModel)]="plan">
+        <option value="">{{ 'All' | translate }}</option>
+        <option *ngFor="let p of catalog?.plans" [value]="p.id">
+          {{ planName(p.id) | translate }} · {{ (p.id.startsWith('BUSINESS_') ? 'Business' : 'Individual') | translate }}
+        </option>
+      </select>
+    </label>
+    <button class="btn btn-outline-primary" [disabled]="listLoading">{{ 'Apply filters' | translate }}</button>
+  </form>
+  <div *ngIf="listError" class="alert alert-danger" role="alert">
+    {{ listError }}
+    <button class="btn btn-sm btn-outline-danger" (click)="loadSubscriptions()">{{ 'Retry' | translate }}</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table subscription-table">
+      <thead>
+        <tr>
+          <th>{{ 'Customer' | translate }}</th>
+          <th>{{ 'Plan' | translate }}</th>
+          <th>{{ 'Billing period' | translate }}</th>
+          <th>{{ 'Status' | translate }}</th>
+          <th class="text-end">{{ 'Total' | translate }}</th>
+          <th class="text-end">{{ 'Paid' | translate }}</th>
+          <th class="text-end">{{ 'Remaining' | translate }}</th>
+          <th>{{ 'Actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="listLoading">
+          <td colspan="8" class="empty-message">{{ 'Loading...' | translate }}</td>
+        </tr>
+        <ng-container *ngIf="!listLoading">
+          <tr *ngFor="let s of subscriptions">
+            <td>
+              <strong>{{ s.customer }}</strong>
+              <small>{{ s.email }}</small>
+            </td>
+            <td>
+              {{ planName(s.planId) | translate }}
+              <small>{{ (s.cycle === 'ANNUAL' ? 'Annual' : 'Monthly') | translate }} · {{ s.buildings }} / {{ s.apartments }}</small>
+            </td>
+            <td class="period">
+              {{ s.startDate | date: 'dd/MM/yyyy' }}
+              <small>{{ s.endDate | date: 'dd/MM/yyyy' }}</small>
+            </td>
+            <td>
+              <span class="status-badge" [class.active]="s.status === 'ACTIVE'" [class.pending]="s.status === 'PENDING'">
+                {{ statusLabel(s.status) | translate }}
+              </span>
+            </td>
+            <td class="text-end">{{ s.grossCents / 100 | currency: 'EUR' }}</td>
+            <td class="text-end">{{ s.paidCents / 100 | currency: 'EUR' }}</td>
+            <td class="text-end">{{ s.balanceCents / 100 | currency: 'EUR' }}</td>
+            <td>
+              <div class="row-actions">
+                <button
+                  *ngIf="s.paidCents === 0 && s.status !== 'CANCELLED'"
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="openEdit(s, createDialog)"
+                >
+                  {{ 'Edit' | translate }}
+                </button>
+                <button
+                  *ngIf="s.status !== 'CANCELLED' && s.status !== 'EXPIRED'"
+                  class="btn btn-sm btn-link text-danger"
+                  (click)="openCancel(s, cancelDialog)"
+                >
+                  {{ 'Cancel' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!subscriptions.length && !listError">
+            <td colspan="8" class="empty-message">{{ 'No subscriptions found.' | translate }}</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+  <ngb-pagination
+    *ngIf="total > 15"
+    [collectionSize]="total"
+    [pageSize]="15"
+    [(page)]="page"
+    [maxSize]="3"
+    [boundaryLinks]="true"
+    (pageChange)="loadSubscriptions()"
+  />
+</section>
+<section class="finance-card">
+  <div class="section-heading">
+    <div>
+      <h5>{{ 'Subscription receipt history' | translate }}</h5>
+      <p>{{ 'Subscription receipts are confirmed automatically by Viva or PayPal. Common charges are tracked separately.' | translate }}</p>
+    </div>
+  </div>
+  <div *ngIf="receiptsError" class="alert alert-danger" role="alert">
+    {{ receiptsError }}
+    <button class="btn btn-sm btn-outline-danger" (click)="loadReceipts()">{{ 'Retry' | translate }}</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'Date' | translate }}</th>
+          <th>{{ 'Customer' | translate }}</th>
+          <th>{{ 'Plan' | translate }}</th>
+          <th>{{ 'Payment Method' | translate }}</th>
+          <th>{{ 'Reference' | translate }}</th>
+          <th class="text-end">{{ 'Amount' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="receiptsLoading">
+          <td colspan="6" class="empty-message">{{ 'Loading...' | translate }}</td>
+        </tr>
+        <ng-container *ngIf="!receiptsLoading">
+          <tr *ngFor="let r of receipts">
+            <td>{{ r.paidOn | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              {{ r.customer }}
+              <small>{{ r.email }}</small>
+            </td>
+            <td>{{ planName(r.planId) | translate }} #{{ r.subscriptionId }}</td>
+            <td>
+              {{
+                (r.method === 'PAYPAL'
+                  ? 'Paypal'
+                  : r.method === 'VIVA'
+                    ? 'Card'
+                    : r.method === 'CASH'
+                      ? 'Cash'
+                      : r.method === 'BANK'
+                        ? 'Bank'
+                        : 'Card'
+                ) | translate
+              }}
+            </td>
+            <td class="reference">{{ r.reference }}</td>
+            <td class="text-end text-success">+{{ r.amountCents / 100 | currency: 'EUR' }}</td>
+          </tr>
+          <tr *ngIf="!receipts.length && !receiptsError">
+            <td colspan="6" class="empty-message">{{ 'No subscription receipts yet.' | translate }}</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+  <ngb-pagination
+    *ngIf="receiptTotal > 15"
+    [collectionSize]="receiptTotal"
+    [pageSize]="15"
+    [(page)]="receiptPage"
+    [maxSize]="3"
+    (pageChange)="loadReceipts()"
+  />
+</section>
+
+<ng-template #createDialog let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ (editingId ? 'Edit subscription' : 'New subscription') | translate }}</h5>
+    <button class="btn-close" [disabled]="saving" [attr.aria-label]="'Close' | translate" (click)="modal.dismiss()"></button>
+  </div>
+  <form [formGroup]="createForm" (ngSubmit)="create()">
+    <div class="modal-body">
+      <div *ngIf="formError" class="alert alert-danger" role="alert">{{ formError }}</div>
+
+      <div class="row g-3">
+        <label class="col-12">
+          {{ 'Customer' | translate }}
+          <select class="form-select" formControlName="customerId">
+            <option [ngValue]="0">{{ (customersLoading ? 'Loading...' : 'Select customer') | translate }}</option>
+            <option *ngFor="let c of customers" [ngValue]="c.id">{{ c.fullName || c.email }} · {{ c.email }}</option>
+          </select>
+        </label>
+        <label class="col-sm-6">
+          {{ 'Plan' | translate }}
+          <select class="form-select" formControlName="planId">
+            <option *ngFor="let p of catalog?.plans" [value]="p.id">
+              {{ planName(p.id) | translate }} · {{ (p.id.startsWith('BUSINESS_') ? 'Business' : 'Individual') | translate }}
+            </option>
+          </select>
+        </label>
+        <label class="col-sm-6">
+          {{ 'Billing cycle' | translate }}
+          <select class="form-select" formControlName="cycle">
+            <option value="MONTHLY">{{ 'Monthly' | translate }}</option>
+            <option value="ANNUAL">{{ 'Annual' | translate }}</option>
+          </select>
+        </label>
+        <label class="col-sm-4">
+          {{ 'Buildings' | translate }}
+          <input type="number" class="form-control" formControlName="buildings" min="1" max="100000" step="1" />
+        </label>
+        <label class="col-sm-4">
+          {{ 'Apartments' | translate }}
+          <input type="number" class="form-control" formControlName="apartments" min="1" max="100000" step="1" />
+        </label>
+        <label class="col-sm-4">
+          {{ 'Start date' | translate }}
+          <input type="date" class="form-control" formControlName="startDate" />
+        </label>
+        <label class="col-12 d-flex gap-2 align-items-center">
+          <input class="form-check-input" type="checkbox" formControlName="custom" (change)="enableCustomization()" />
+          {{ 'Customize this subscription' | translate }}
+        </label>
+        <label class="col-sm-6" *ngIf="createForm.controls.custom.value">
+          {{ 'End date' | translate }}
+          <input type="date" class="form-control" formControlName="endDate" [min]="createForm.controls.startDate.value" />
+        </label>
+        <label class="col-sm-6" *ngIf="createForm.controls.custom.value">
+          {{ 'Agreed period price (VAT included)' | translate }}
+          <input type="number" class="form-control" formControlName="customPrice" min="0" max="100000000" step="0.01" />
+        </label>
+        <label class="col-12">
+          {{ 'Notes' | translate }}
+          <textarea class="form-control" formControlName="notes" rows="2" maxlength="500"></textarea>
+        </label>
+      </div>
+      <div class="alert alert-info mt-3 mb-0" *ngIf="!createForm.controls.custom.value && estimate as e">
+        {{ 'Period total (VAT included)' | translate }}:
+        <strong>{{ e.total / 100 | currency: 'EUR' }}</strong>
+        <span *ngIf="createForm.controls.cycle.value === 'ANNUAL'">
+          · {{ 'Annual discount' | translate }} {{ (catalog?.annualDiscountBasisPoints || 0) / 100 }}%
+        </span>
+      </div>
+      <p *ngIf="invalidPlan" class="text-danger mt-3 mb-0">{{ 'Check plan limits and the agreed price.' | translate }}</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="saving" (click)="modal.dismiss()">
+        {{ 'Cancel' | translate }}
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving || customersLoading || createForm.invalid || invalidPlan">
+        {{ (saving ? 'Saving...' : 'Save subscription') | translate }}
+      </button>
+    </div>
+  </form>
+</ng-template>
+<ng-template #cancelDialog let-modal>
+  <div class="modal-header">
+    <h5>{{ 'Cancel subscription' | translate }}</h5>
+  </div>
+  <div class="modal-body">
+    <div *ngIf="formError" class="alert alert-danger" role="alert">{{ formError }}</div>
+    <p>{{ selected?.customer }} · {{ planName(selected?.planId || '') | translate }}</p>
+    <p>{{ 'Cancel this subscription immediately? Recorded receipts will remain in history. This does not issue a refund.' | translate }}</p>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" [disabled]="saving" (click)="modal.dismiss()">{{ 'Back' | translate }}</button>
+    <button class="btn btn-danger" [disabled]="saving" (click)="cancel()">{{ 'Cancel subscription' | translate }}</button>
+  </div>
+</ng-template>

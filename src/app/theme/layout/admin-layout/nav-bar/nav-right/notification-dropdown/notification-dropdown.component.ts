@@ -162,6 +162,40 @@ export class NotificationDropdownComponent implements OnInit {
           payloadObj: p
         };
       }
+      case 'CASH_PAYMENT_RECORDED': {
+        const payment = p as any;
+        const escape = (value: unknown) =>
+          String(value ?? '').replace(
+            /[&<>"']/g,
+            (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!
+          );
+        const money = (value: unknown) =>
+          new Intl.NumberFormat(this.uiLocale.locale, { style: 'currency', currency: 'EUR' }).format(Number(value) || 0);
+        const paymentDate = payment?.paymentDate
+          ? new Date(payment.paymentDate + 'T12:00:00').toLocaleDateString(this.uiLocale.locale)
+          : '';
+        return {
+          id: n.id,
+          type: n.type,
+          avatarClass: 'user-avatar bg-light-success',
+          iconClass: 'check-circle',
+          time,
+          date,
+          message:
+            this.uiLocale.text(
+              'Cash payment of {{amount}} recorded for {{code}} · {{apartment}} on {{date}} by {{manager}}. Remaining balance: {{remaining}}.',
+              {
+                amount: escape(money(payment?.amount)),
+                code: escape(payment?.code),
+                apartment: escape(payment?.apartment),
+                date: escape(paymentDate),
+                manager: escape(payment?.recordedBy),
+                remaining: escape(money(payment?.remaining))
+              }
+            ) + (payment?.reference ? '<br>' + this.uiLocale.text('Reference') + ': ' + escape(payment.reference) : ''),
+          payloadObj: p
+        };
+      }
       case 'NEW_STATEMENT': {
         const code = (p as any)?.code ?? '';
         const month = (p as any)?.month ?? '';
@@ -243,6 +277,12 @@ export class NotificationDropdownComponent implements OnInit {
 
   openNotification(item: UiNotification): void {
     const p: any = item.payloadObj || null;
+
+    if (item.type === 'CASH_PAYMENT_RECORDED' && p?.buildingId) {
+      this.router.navigate(['/dashboard/finance'], { queryParams: { buildingId: p.buildingId } });
+      this.close();
+      return;
+    }
 
     // Νέα ψηφοφορία
     if (item.type === 'POLL_CREATED' && p?.pollId) {

@@ -10,6 +10,11 @@ const routes: Routes = [
     path: '',
     children: [
       {
+        path: 'company-profile',
+        loadComponent: () => import('./account-profile/company/company.component').then((c) => c.CompanyComponent),
+        data: { role: [Role.PropertyManager] }
+      },
+      {
         path: 'user-profile',
         loadComponent: () => import('./user-profile/user-profile.component').then((c) => c.UserProfileComponent),
         data: {
@@ -21,7 +26,7 @@ const routes: Routes = [
         loadComponent: () => import('./account-profile/account-profile.component').then((c) => c.AccountProfileComponent),
         data: {
           role: [Role.Admin, Role.User, Role.PropertyManager, Role.BuildingManager, Role.Owner, Role.Resident]
-        } 
+        }
       },
       {
         path: 'user-list',

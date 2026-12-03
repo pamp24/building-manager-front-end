@@ -21,214 +21,250 @@
 
     <app-card [showHeader]="false">
       <form [formGroup]="form">
-        <div class="row g-3">
-          <div class="col-sm-6 col-xl-3">
-            <div class="mb-0">
-              <label class="form-label">{{ 'User Status Code' | translate }}</label>
-              <input type="text" class="form-control" formControlName="code" readonly />
+        <fieldset [disabled]="saving">
+          <div class="row g-3">
+            <div class="col-sm-6 col-xl-3">
+              <div class="mb-0">
+                <label class="form-label">{{ 'User Status Code' | translate }}</label>
+                <input type="text" class="form-control" formControlName="code" readonly />
+              </div>
             </div>
-          </div>
-          <!-- Τύπος -->
-          <div class="col-sm-6 col-xl-3">
-            <label class="form-label">{{ 'Status' | translate }}</label>
-            <select class="form-select" formControlName="type">
-              <option>{{ 'New' | translate }}</option>
-              <option>{{ 'Complementary' | translate }}</option>
-              <option>{{ 'Older' | translate }}</option>
-            </select>
-          </div>
-          <!-- Ημερομηνίες -->
-          <div class="col-sm-6 col-xl-3">
-            <label class="form-label">{{ 'Start Date' | translate }}</label>
-            <div class="input-group">
-              <input
-                class="form-control"
-                [placeholder]="'dd/mm/yyyy' | translate"
-                name="startDateText"
-                ngbDatepicker
-                #startDp="ngbDatepicker"
-                [(ngModel)]="startDateModel"
-                [ngModelOptions]="{ standalone: true }"
-                (dateSelect)="onStartDateSelect($event)"
-                readonly
-              />
-              <button type="button" class="btn btn-outline-secondary" (click)="startDp.toggle()">
-                <i class="f-16" antIcon type="calendar" theme="outline"></i>
-              </button>
+            <!-- Τύπος -->
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label">{{ 'Status' | translate }}</label>
+              <select class="form-select" formControlName="type">
+                <option>{{ 'New' | translate }}</option>
+                <option>{{ 'Complementary' | translate }}</option>
+                <option>{{ 'Older' | translate }}</option>
+              </select>
             </div>
-          </div>
-          <div class="col-sm-6 col-xl-3">
-            <label class="form-label">{{ 'Expiration Date' | translate }}</label>
-            <div class="input-group">
-              <input
-                class="form-control"
-                [placeholder]="'dd/mm/yyyy' | translate"
-                name="endDateText"
-                ngbDatepicker
-                #endDp="ngbDatepicker"
-                [(ngModel)]="endDateModel"
-                [ngModelOptions]="{ standalone: true }"
-                (dateSelect)="onEndDateSelect($event)"
-                readonly
-              />
-              <button type="button" class="btn btn-outline-secondary" (click)="endDp.toggle()">
-                <i class="f-16" antIcon type="calendar" theme="outline"></i>
-              </button>
-            </div>
-          </div>
-          <div class="col-xl-6">
-            <div class="border rounded p-3 h-100">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <h6 class="mb-0">{{ 'From:' | translate }}</h6>
-                <button type="button" class="btn btn-light-primary d-flex align-items-center gap-2" (click)="openManagerModal()">
-                  <i antIcon theme="outline" type="edit"></i>
-                  {{ 'Change' | translate }}
+            <!-- Ημερομηνίες -->
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label">{{ 'Start Date' | translate }}</label>
+              <div class="input-group">
+                <input
+                  class="form-control"
+                  [placeholder]="'dd/mm/yyyy' | translate"
+                  name="startDateText"
+                  ngbDatepicker
+                  #startDp="ngbDatepicker"
+                  [(ngModel)]="startDateModel"
+                  [ngModelOptions]="{ standalone: true }"
+                  (dateSelect)="onStartDateSelect($event)"
+                  readonly
+                />
+                <button type="button" class="btn btn-outline-secondary" (click)="startDp.toggle()">
+                  <i class="f-16" antIcon type="calendar" theme="outline"></i>
                 </button>
               </div>
-              <ng-container *ngIf="selectedBuilding && manager">
-                <h5 class="mb-0">{{ 'Building Name:' | translate }} {{ selectedBuilding.name }}</h5>
-                <p class="mb-0">
-                  {{ 'Address:' | translate }} {{ selectedBuilding.street1 }} {{ selectedBuilding.stNumber1 }} -
-                  {{ selectedBuilding.street2 }}
-                  {{ selectedBuilding.stNumber2 }}
-                </p>
-                <p class="mb-0">
-                  {{ 'City:' | translate }} {{ selectedBuilding.city }}{{ ', Postal Code:' | translate }}
-                  {{ selectedBuilding.postalCode }}
-                </p>
-                <p class="mb-0">{{ 'Admin:' | translate }} {{ manager.fullName }}</p>
-                <p class="mb-0">{{ 'Telephone:' | translate }} {{ manager.phoneNumber }}</p>
-                <p class="mb-0">{{ 'E-mail:' | translate }} {{ manager.email }}</p>
-              </ng-container>
             </div>
-          </div>
-          <div class="col-xl-6">
-            <div class="border rounded p-3 h-100">
-              <div class="d-flex align-items-center justify-content-between">
-                <h6 class="mb-0">{{ 'To (Apartments):' | translate }}</h6>
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label">{{ 'Expiration Date' | translate }}</label>
+              <div class="input-group">
+                <input
+                  class="form-control"
+                  [placeholder]="'dd/mm/yyyy' | translate"
+                  name="endDateText"
+                  ngbDatepicker
+                  #endDp="ngbDatepicker"
+                  [(ngModel)]="endDateModel"
+                  [ngModelOptions]="{ standalone: true }"
+                  (dateSelect)="onEndDateSelect($event)"
+                  readonly
+                />
+                <button type="button" class="btn btn-outline-secondary" (click)="endDp.toggle()">
+                  <i class="f-16" antIcon type="calendar" theme="outline"></i>
+                </button>
               </div>
-              <!-- Εμφάνιση επιλεγμένων διαμερισμάτων -->
-              <div
-                *ngIf="selectedApartments.length > 0"
-                class="mt-3 p-2 border border-primary rounded"
-                style="max-height: 200px; overflow-y: auto"
-              >
-                <div *ngFor="let a of selectedApartments" class="mb-2 pb-2 border-bottom">
-                  <p class="mb-0 fw-bold">{{ 'Apartment' | translate }} {{ a.floor }}{{ a.number }}</p>
-                  <p class="mb-0">{{ 'Owner:' | translate }} {{ a.ownerLastName || '—' }} {{ a.ownerFirstName || '—' }}</p>
-                  <p class="mb-0">{{ 'Tenant:' | translate }} {{ a.residentLastName || '—' }} {{ a.residentFirstName || '—' }}</p>
+            </div>
+            <div class="col-xl-6">
+              <div class="border rounded p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h6 class="mb-0">{{ 'From:' | translate }}</h6>
+                  <button type="button" class="btn btn-light-primary d-flex align-items-center gap-2" (click)="openManagerModal()">
+                    <i antIcon theme="outline" type="edit"></i>
+                    {{ 'Change' | translate }}
+                  </button>
+                </div>
+                <ng-container *ngIf="selectedBuilding && manager">
+                  <h5 class="mb-0">{{ 'Building Name:' | translate }} {{ selectedBuilding.name }}</h5>
+                  <p class="mb-0">
+                    {{ 'Address:' | translate }} {{ selectedBuilding.street1 }} {{ selectedBuilding.stNumber1 }} -
+                    {{ selectedBuilding.street2 }}
+                    {{ selectedBuilding.stNumber2 }}
+                  </p>
+                  <p class="mb-0">
+                    {{ 'City:' | translate }} {{ selectedBuilding.city }}{{ ', Postal Code:' | translate }}
+                    {{ selectedBuilding.postalCode }}
+                  </p>
+                  <p class="mb-0">{{ 'Admin:' | translate }} {{ manager.fullName }}</p>
+                  <p class="mb-0">{{ 'Telephone:' | translate }} {{ manager.phoneNumber }}</p>
+                  <p class="mb-0">{{ 'E-mail:' | translate }} {{ manager.email }}</p>
+                </ng-container>
+              </div>
+            </div>
+            <div class="col-xl-6">
+              <div class="border rounded p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                  <h6 class="mb-0">{{ 'To (Apartments):' | translate }}</h6>
+                </div>
+                <!-- Εμφάνιση επιλεγμένων διαμερισμάτων -->
+                <div
+                  *ngIf="selectedApartments.length > 0"
+                  class="mt-3 p-2 border border-primary rounded"
+                  style="max-height: 200px; overflow-y: auto"
+                >
+                  <div *ngFor="let a of selectedApartments" class="mb-2 pb-2 border-bottom">
+                    <p class="mb-0 fw-bold">{{ 'Apartment' | translate }} {{ a.floor }}{{ a.number }}</p>
+                    <p class="mb-0">{{ 'Owner:' | translate }} {{ a.ownerLastName || '—' }} {{ a.ownerFirstName || '—' }}</p>
+                    <p class="mb-0">{{ 'Tenant:' | translate }} {{ a.residentLastName || '—' }} {{ a.residentFirstName || '—' }}</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="col-12">
-            <h5>{{ 'List of Expenses' | translate }}</h5>
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>
-                      <span class="text-danger">*</span>
-                      {{ 'Category' | translate }}
-                    </th>
-                    <th>
-                      <span class="text-danger">*</span>
-                      {{ 'Product/Service' | translate }}
-                    </th>
-                    <th>
-                      <span class="text-danger">*</span>
-                      {{ 'Amount' | translate }}
-                    </th>
-                    <th class="text-end">{{ 'Total' | translate }}</th>
-                    <th class="text-center">{{ 'Energy' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let item of items.controls; let i = index" [formGroup]="item">
-                    <td>{{ i + 1 }}</td>
-                    <td>
-                      <select class="form-select" formControlName="category">
-                        <option value="">{{ '-- Choice --' | translate }}</option>
-                        <option *ngFor="let c of expenseCategories" [value]="c.value">{{ c.label }}</option>
-                      </select>
-                      <div *ngIf="item.get('category')?.value === 'SPECIAL'" class="mt-2">
-                        <label class="form-label" [attr.for]="'create-apartments-' + i">
-                          {{ 'Special expenses apartments' | translate }}
-                        </label>
-                        <select class="form-select" [id]="'create-apartments-' + i" formControlName="selectedApartmentIds" multiple>
-                          <option *ngFor="let a of selectedApartments" [ngValue]="a.id">{{ a.floor }}{{ a.number }}</option>
+            <div class="col-12">
+              <h5>{{ 'List of Expenses' | translate }}</h5>
+
+              <p class="text-muted small">
+                {{ 'On issue, each expense is deducted from its selected account.' | translate }}
+              </p>
+              <div *ngIf="saveError" class="alert alert-danger" role="alert">{{ saveError }}</div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>
+                        <span class="text-danger">*</span>
+                        {{ 'Category' | translate }}
+                      </th>
+                      <th>
+                        <span class="text-danger">*</span>
+                        {{ 'Product/Service' | translate }}
+                      </th>
+                      <th>
+                        <span class="text-danger">*</span>
+                        {{ 'Amount' | translate }}
+                      </th>
+                      <th>{{ 'Pay expenses from' | translate }}</th>
+                      <th class="text-end">{{ 'Total' | translate }}</th>
+                      <th class="text-center">{{ 'Receipt' | translate }}</th>
+                      <th class="text-center">{{ 'Energy' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of items.controls; let i = index" [formGroup]="item">
+                      <td>{{ i + 1 }}</td>
+                      <td>
+                        <select class="form-select" formControlName="category">
+                          <option value="">{{ '-- Choice --' | translate }}</option>
+                          <option *ngFor="let c of expenseCategories" [value]="c.value">{{ c.label | translate }}</option>
                         </select>
-                        <small class="text-muted">
-                          {{ 'Select one or more partitions (Ctrl/Command for multiple selection).' | translate }}
-                        </small>
-                      </div>
-                    </td>
-                    <td><input type="text" class="form-control" formControlName="descriptionItem" /></td>
-                    <td><input type="number" class="form-control" formControlName="price" /></td>
-                    <td class="text-end">{{ item.value.price || 0 | number: '1.2-2' }} €</td>
-                    <td class="text-center">
-                      <a
-                        href="javascript:"
-                        class="avatar avatar-s btn-link-danger btn-pc-default"
-                        (click)="removeItem(i)"
-                        [title]="'Delete' | translate"
-                      >
-                        <i class="f-20" antIcon type="delete" theme="outline"></i>
-                      </a>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                        <div *ngIf="item.get('category')?.value === 'SPECIAL'" class="mt-2">
+                          <label class="form-label" [attr.for]="'create-apartments-' + i">
+                            {{ 'Special expenses apartments' | translate }}
+                          </label>
+                          <select class="form-select" [id]="'create-apartments-' + i" formControlName="selectedApartmentIds" multiple>
+                            <option *ngFor="let a of selectedApartments" [ngValue]="a.id">{{ a.floor }}{{ a.number }}</option>
+                          </select>
+                          <small class="text-muted">
+                            {{ 'Select one or more partitions (Ctrl/Command for multiple selection).' | translate }}
+                          </small>
+                        </div>
+                      </td>
+                      <td><input type="text" class="form-control" formControlName="descriptionItem" /></td>
+                      <td><input type="number" class="form-control" formControlName="price" /></td>
+                      <td>
+                        <select
+                          class="form-select form-select-sm"
+                          style="min-width: 110px"
+                          formControlName="expenseAccount"
+                          [attr.aria-label]="'Pay expenses from' | translate"
+                        >
+                          <option value="CASH">{{ 'Cash' | translate }}</option>
+                          <option value="BANK">{{ 'Bank' | translate }}</option>
+                        </select>
+                      </td>
+                      <td class="text-end">{{ item.value.price || 0 | number: '1.2-2' }} €</td>
+                      <td class="text-center">
+                        <app-expense-receipt-field
+                          [item]="item"
+                          [buildingId]="buildingId"
+                          [disabled]="saving"
+                          (busyChange)="activeUploads = activeUploads + ($event ? 1 : -1)"
+                        ></app-expense-receipt-field>
+                      </td>
+                      <td class="text-center">
+                        <a
+                          href="javascript:"
+                          class="avatar avatar-s btn-link-danger btn-pc-default"
+                          (click)="!saving && activeUploads === 0 && removeItem(i)"
+                          [title]="'Delete' | translate"
+                        >
+                          <i class="f-20" antIcon type="delete" theme="outline"></i>
+                        </a>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="text-start">
+                <hr class="mb-4 mt-0 border-secondary border-opacity-50" />
+                <button type="button" class="btn btn-light-primary d-flex align-items-center gap-2" (click)="addItem()">
+                  <i antIcon type="plus" theme="outline" class="d-flex"></i>
+                  {{ 'Addition' | translate }}
+                </button>
+              </div>
             </div>
-            <div class="text-start">
-              <hr class="mb-4 mt-0 border-secondary border-opacity-50" />
-              <button type="button" class="btn btn-light-primary d-flex align-items-center gap-2" (click)="addItem()">
-                <i antIcon type="plus" theme="outline" class="d-flex"></i>
-                {{ 'Addition' | translate }}
-              </button>
-            </div>
-          </div>
-          <div class="col-12">
-            <div class="statement-total ms-auto">
-              <div class="row">
-                <div class="col-6">
-                  <p>
-                    <b>{{ 'Final Amount :' | translate }}</b>
-                  </p>
-                </div>
-                <div class="col-6 text-end">
-                  <p>
-                    <b>{{ total | number: '1.2-2' }} €</b>
-                  </p>
+            <div class="col-12">
+              <div class="statement-total ms-auto">
+                <div class="row">
+                  <div class="col-6">
+                    <p>
+                      <b>{{ 'Final Amount :' | translate }}</b>
+                    </p>
+                  </div>
+                  <div class="col-6 text-end">
+                    <p>
+                      <b>{{ total | number: '1.2-2' }} €</b>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="col-12">
-            <div class="mb-0">
-              <label class="form-label">{{ 'Description' | translate }}</label>
-              <textarea class="form-control" rows="3" [placeholder]="'Description' | translate" formControlName="description"></textarea>
+            <div class="col-12">
+              <div class="mb-0">
+                <label class="form-label">{{ 'Description' | translate }}</label>
+                <textarea class="form-control" rows="3" [placeholder]="'Description' | translate" formControlName="description"></textarea>
+              </div>
             </div>
-          </div>
-          <div class="col-12">
-            <div class="row align-items-end justify-content-between g-3">
-              <!-- <div class="col-sm-auto">
+            <div class="col-12">
+              <div class="row align-items-end justify-content-between g-3">
+                <!-- <div class="col-sm-auto">
                 <label class="form-label">Επιλέξτε Νόμισμα*</label>
                 <select class="form-select w-auto">
                   <option>USD (US Dollar)</option>
                   <option>INR (Rupes)</option>
                 </select>
               </div> -->
-              <div class="col-sm-auto btn-page">
-                <button type="button" class="btn btn-outline-secondary" (click)="onSaveDraft()">
-                  {{ 'Save' | translate }}
-                </button>
-                <button type="button" class="btn btn-primary" (click)="onCreateAndSend()">{{ 'Create &amp; Send' | translate }}</button>
+                <div class="col-sm-auto btn-page">
+                  <button type="button" class="btn btn-outline-secondary" [disabled]="saving || activeUploads > 0" (click)="onSaveDraft()">
+                    {{ 'Save' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="saving || activeUploads > 0"
+                    [attr.aria-busy]="saving"
+                    (click)="onCreateAndSend()"
+                  >
+                    {{ 'Create &amp; Send' | translate }}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </fieldset>
       </form>
     </app-card>
   </div>

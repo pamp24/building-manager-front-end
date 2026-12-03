@@ -216,6 +216,9 @@ export class NewApartmentComponent implements OnInit {
       },
       error: (err) => {
         console.error('Σφάλμα κατά την αποθήκευση', err);
+        alert(
+          this.uiLocale.text(err?.error?.error || err?.error?.message || 'Failed to save partitions. Check the details and try again.')
+        );
       }
     });
   }

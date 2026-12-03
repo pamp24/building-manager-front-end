@@ -1,0 +1,192 @@
+<app-card [showHeader]="false" cardClass="border-0 shadow-none mb-0" [padding]="0" footerClass="text-end btn-page">
+  <p *ngIf="!manager" class="text-muted mb-0">
+    {{ 'Subscription payment settings are available to building and property managers.' | translate }}
+  </p>
+  <ng-container *ngIf="manager">
+    <div *ngIf="loading" role="status" class="py-3">{{ 'Loading payment settings...' | translate }}</div>
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+      {{ error }}
+      <button class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+    </div>
+    <div *ngIf="success" class="alert alert-success" role="status">{{ success }}</div>
+    <ng-container *ngIf="wallet as w">
+      <ul ngbNav #paymentNav="ngbNav" [(activeId)]="activeTab" class="nav-pills mb-3">
+        <li [ngbNavItem]="1" class="mb-2">
+          <a ngbNavLink class="card-type">
+            <span class="card-img"><img src="assets/images/profile/master.png" alt="" /></span>
+            {{ 'Card' | translate }}
+          </a>
+          <ng-template ngbNavContent>
+            <div class="row">
+              <div class="col-lg-6" *ngFor="let card of cards">
+                <div class="border card p-3 saved-card">
+                  <div class="d-flex justify-content-between gap-3">
+                    <div>
+                      <span class="mb-2 text-muted d-block">Viva · {{ planName(card.planId) }}</span>
+                      <strong class="h5">•••• •••• •••• {{ card.last4 || '••••' }}</strong>
+                      <small *ngIf="card.expiryMonth && card.expiryYear" class="d-block text-muted">
+                        {{ card.expiryMonth }}/{{ card.expiryYear }}
+                      </small>
+                      <small class="d-block text-muted mt-2">
+                        {{ (card.saveForFuture ? 'Saved for future use' : 'Authorized for this subscription only') | translate }}
+                      </small>
+                    </div>
+                    <span>
+                      <img src="assets/images/profile/master.png" alt="" width="40" />
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link text-danger"
+                        [disabled]="saving || card.state !== 'CANCELLED'"
+                        [attr.aria-label]="'Remove saved method' | translate"
+                        (click)="remove(card)"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  </div>
+                  <span class="method-status mt-3">{{ stateLabel(card.state) | translate }}</span>
+                </div>
+              </div>
+              <div *ngIf="!cards.length" class="empty-methods">{{ 'No saved cards yet.' | translate }}</div>
+            </div>
+            <button class="btn btn-outline-primary" (click)="begin('VIVA')">{{ 'Add New Card' | translate }}</button>
+          </ng-template>
+        </li>
+        <li [ngbNavItem]="2" class="ms-2 mb-2">
+          <a ngbNavLink class="card-type">
+            <span class="card-img"><img src="assets/images/profile/paypal.png" alt="" /></span>
+            PayPal
+          </a>
+          <ng-template ngbNavContent>
+            <div class="row">
+              <div class="col-lg-6" *ngFor="let method of paypal">
+                <div class="border card p-3 saved-card">
+                  <span class="text-muted mb-2">PayPal · {{ planName(method.planId) }}</span>
+                  <strong>{{ method.paypalEmail || ('Awaiting provider approval' | translate) }}</strong>
+                  <span class="method-status mt-2">{{ stateLabel(method.state) | translate }}</span>
+                  <small class="text-muted mt-2">
+                    {{ (method.saveForFuture ? 'Saved for future use' : 'Authorized for this subscription only') | translate }}
+                  </small>
+                  <button
+                    class="btn btn-sm btn-link text-danger align-self-start"
+                    [disabled]="saving || method.state !== 'CANCELLED'"
+                    (click)="remove(method)"
+                  >
+                    {{ 'Remove saved method' | translate }}
+                  </button>
+                </div>
+              </div>
+              <div *ngIf="!paypal.length" class="empty-methods">{{ 'No connected PayPal account yet.' | translate }}</div>
+            </div>
+            <button class="btn btn-outline-primary" (click)="begin('PAYPAL')">{{ 'Connect PayPal' | translate }}</button>
+          </ng-template>
+        </li>
+        <li [ngbNavItem]="3" class="ms-2 mb-2">
+          <a ngbNavLink class="card-type">+ {{ 'Add payment method' | translate }}</a>
+          <ng-template ngbNavContent>
+            <p class="provider-note">
+              {{
+                'Enter card details or approve PayPal on the provider secure page. Oikio never stores the full card number, CVV or PayPal password.'
+                  | translate
+              }}
+            </p>
+            <div *ngIf="!periods.length" class="alert alert-info">
+              {{ 'Choose a paid subscription before connecting its payment method.' | translate }}
+              <a routerLink="/subscription">{{ 'My subscription' | translate }}</a>
+            </div>
+            <div *ngIf="openAgreement" class="alert alert-info">
+              {{ 'An automatic payment agreement already exists. Review it below before replacing its payment method.' | translate }}
+            </div>
+            <div class="row g-3">
+              <label class="col-sm-6">
+                {{ 'Payment Method' | translate }}
+                <select class="form-select mt-2" [(ngModel)]="provider" (ngModelChange)="changed()">
+                  <option value="VIVA">{{ 'Card' | translate }} · Viva</option>
+                  <option value="PAYPAL">PayPal</option>
+                </select>
+              </label>
+              <label class="col-sm-6">
+                {{ 'Subscription' | translate }}
+                <select class="form-select mt-2" [(ngModel)]="periodId" (ngModelChange)="changed()">
+                  <option [ngValue]="0">{{ 'Choose your plan' | translate }}</option>
+                  <option *ngFor="let period of periods" [ngValue]="period.id">
+                    {{ planName(period.planId) }} · {{ period.startDate | date: 'dd/MM/yyyy' }}
+                  </option>
+                </select>
+              </label>
+            </div>
+            <div class="amount-summary" *ngIf="currentPeriod as period">
+              <div class="d-flex justify-content-between gap-3">
+                <span>{{ 'Due now' | translate }}</span>
+                <strong>{{ period.balanceCents / 100 | currency: 'EUR' }}</strong>
+              </div>
+              <small class="d-block mt-2">
+                {{ 'Recurring amount' | translate }}: {{ period.grossCents / 100 | currency: 'EUR' }} /
+                {{ (period.cycle === 'ANNUAL' ? 'year' : 'month') | translate }} · {{ 'VAT included' | translate }}
+              </small>
+              
+            </div>
+            <label class="consent-box">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="recurringConsent" (ngModelChange)="changed()" />
+              <span>
+                {{
+                  'I authorize automatic subscription charges at the displayed amount and billing frequency until I cancel renewal.'
+                    | translate
+                }}
+              </span>
+            </label>
+            <label class="consent-box">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="saveForFuture" (ngModelChange)="changed()" />
+              <span>{{ 'Also save this payment method for future use (optional).' | translate }}</span>
+            </label>
+            <p class="provider-note">
+              {{ 'Cancelling renewal stops future charges. Access remains available until the end of the paid period.' | translate }}
+            </p>
+            
+            <button
+              class="btn btn-primary"
+              [disabled]="saving || !currentPeriod || !recurringConsent || openAgreement"
+              (click)="checkout()"
+            >
+              {{ 'Continue to secure payment' | translate }}
+            </button>
+          </ng-template>
+        </li>
+      </ul>
+      <div [ngbNavOutlet]="paymentNav"></div>
+      <div class="contract-list" *ngIf="w.methods.length">
+        <h6>{{ 'Automatic subscription payments' | translate }}</h6>
+        <div class="contract-row" *ngFor="let method of w.methods">
+          <div>
+            <strong>{{ planName(method.planId) }} · {{ method.provider === 'VIVA' ? 'Viva' : 'PayPal' }}</strong>
+            <span class="method-status d-block mt-2">{{ stateLabel(method.state) | translate }}</span>
+            <small class="text-muted d-block mt-1" *ngIf="method.state === 'ACTIVE'">
+              {{ 'Next charge' | translate }}: {{ method.nextChargeOn | date: 'dd/MM/yyyy' }} ·
+              {{ method.amountCents / 100 | currency: 'EUR' }}
+            </small>
+          </div>
+          <button
+            class="btn btn-sm btn-outline-danger"
+            [disabled]="saving || method.state === 'CANCELLING'"
+            *ngIf="method.state !== 'CANCELLED'"
+            (click)="review(method, cancelDialog)"
+          >
+            {{ 'Cancel automatic renewal' | translate }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</app-card>
+<ng-template #cancelDialog let-modal>
+  <div class="modal-header">
+    <h5>{{ 'Cancel automatic renewal' | translate }}</h5>
+  </div>
+  <div class="modal-body">
+    <p>{{ 'Future subscription charges will stop. Your paid period and previous receipts will remain unchanged.' | translate }}</p>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" [disabled]="saving" (click)="modal.dismiss()">{{ 'Back' | translate }}</button>
+    <button class="btn btn-danger" [disabled]="saving" (click)="cancel()">{{ 'Cancel automatic renewal' | translate }}</button>
+  </div>
+</ng-template>

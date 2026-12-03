@@ -1,162 +1,127 @@
-import { TranslateModule } from '@ngx-translate/core';
-import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
-import { inject, Component, Input, OnInit } from '@angular/core';
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { FormControl, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription, finalize } from 'rxjs';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { PaymentGatewayService, CreateIntentRequest } from 'src/app/theme/shared/service/payment-gateway.service';
-import { UserDashboardService } from 'src/app/theme/shared/service/userDashboard.service';
-import { StripeCheckoutComponent } from '../../../payment/stripe-checkout/stripe-checkout.component';
-import {
-  PaymentMethodSelectionComponent,
-  PaymentMethod
-} from '../../../payment/payment-method-selection/payment-method-selection.component';
+import { IconService } from '@ant-design/icons-angular';
+import { WalletOutline, CreditCardOutline, CheckCircleOutline, InfoCircleOutline, ArrowLeftOutline } from '@ant-design/icons-angular/icons';
+import { SharedModule } from 'src/app/theme/shared/shared.module';
+import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
+import { PaymentGatewayService, PaymentPreview } from 'src/app/theme/shared/service/payment-gateway.service';
+import { expenseCategoryLabel } from 'src/app/theme/shared/models/expense-categories';
 
+export interface PaymentTask {
+  statementId: number;
+  apartmentId?: number;
+  code?: string;
+}
 @Component({
   selector: 'app-payment-modal',
-  standalone: true,
-  imports: [TranslateModule, CommonModule, FormsModule, StripeCheckoutComponent, PaymentMethodSelectionComponent],
-  templateUrl: './payment-modal.component.html'
+  imports: [SharedModule],
+  templateUrl: './payment-modal.component.html',
+  styleUrl: './payment-modal.component.scss'
 })
 export class PaymentModalComponent implements OnInit {
-  private readonly uiLocale = inject(UiLocaleService);
-
-  @Input() allocation: any;
-  @Input() currentUserId = 0;
-
-  step: 'form' | 'stripe' | 'processing' | 'done' | 'error' = 'form';
-  selectedMethod: PaymentMethod = 'stripe';
-  paymentAmount = 0;
-  fullAmount = false;
-  errorMessage = '';
-  clientSecret = '';
-  returnUrl = '';
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private paymentGateway: PaymentGatewayService,
-    private dashboardService: UserDashboardService
-  ) {}
-
-  ngOnInit() {
-    this.paymentAmount = this.allocation?.amount || 0;
-    this.returnUrl = `${window.location.origin}/payment/complete?statementId=${this.allocation?.statementId}`;
+  @Input() allocation!: PaymentTask;
+  readonly activeModal = inject(NgbActiveModal);
+  private readonly api = inject(PaymentGatewayService);
+  private readonly locale = inject(UiLocaleService);
+  private readonly destroyRef = inject(DestroyRef);
+  private request?: Subscription;
+  preview: PaymentPreview | null = null;
+  loading = true;
+  checking = false;
+  error = '';
+  fullAmount = true;
+  step: 'form' | 'cash' = 'form';
+  readonly amount = new FormControl<number | null>(null);
+  constructor() {
+    inject(IconService).addIcon(WalletOutline, CreditCardOutline, CheckCircleOutline, InfoCircleOutline, ArrowLeftOutline);
   }
-
-  toggleFullAmount() {
-    if (this.fullAmount) {
-      this.paymentAmount = this.allocation?.remainingAmount || this.allocation?.amount || 0;
-    }
+  ngOnInit(): void {
+    this.load();
   }
-
-  onMethodChange(method: PaymentMethod) {
-    this.selectedMethod = method;
-  }
-
-  proceedWithPayment() {
-    if (this.selectedMethod === 'stripe') {
-      this.initStripePayment();
-    } else if (this.selectedMethod === 'viva') {
-      this.initVivaPayment();
-    } else {
-      this.initOfflinePayment();
-    }
-  }
-
-  private initStripePayment() {
-    this.step = 'processing';
-    this.errorMessage = '';
-
-    const req: CreateIntentRequest = {
-      statementId: this.allocation.statementId,
-      userId: this.currentUserId,
-      apartmentId: this.allocation.apartmentId || 0,
-      amount: this.paymentAmount,
-      gateway: 'stripe',
-      returnUrl: this.returnUrl,
-      cancelUrl: window.location.href
-    };
-
-    this.paymentGateway.createIntent(req).subscribe({
-      next: (res) => {
-        if (res.clientSecret) {
-          this.clientSecret = res.clientSecret;
-          this.step = 'stripe';
-        } else {
-          this.step = 'error';
-          this.errorMessage = this.uiLocale.text('Failed to initialize payment. No client secret received.');
-        }
-      },
-      error: (err) => {
-        this.step = 'error';
-        this.errorMessage = err.error?.message || this.uiLocale.text('Failed to initialize payment. Please try again.');
-      }
-    });
-  }
-
-  private initVivaPayment() {
-    this.step = 'processing';
-    this.errorMessage = '';
-
-    const req: CreateIntentRequest = {
-      statementId: this.allocation.statementId,
-      userId: this.currentUserId,
-      apartmentId: this.allocation.apartmentId || 0,
-      amount: this.paymentAmount,
-      gateway: 'viva',
-      returnUrl: this.returnUrl,
-      cancelUrl: window.location.href
-    };
-
-    this.paymentGateway.createIntent(req).subscribe({
-      next: (res) => {
-        if (res.checkoutUrl) {
-          window.location.href = res.checkoutUrl;
-        } else {
-          this.step = 'error';
-          this.errorMessage = this.uiLocale.text('Failed to initialize Viva Wallet checkout.');
-        }
-      },
-      error: (err) => {
-        this.step = 'error';
-        this.errorMessage = err.error?.message || this.uiLocale.text('Failed to initialize payment. Please try again.');
-      }
-    });
-  }
-
-  private initOfflinePayment() {
-    this.step = 'processing';
-    this.errorMessage = '';
-
-    this.dashboardService.payAllocation(this.allocation.id, this.paymentAmount).subscribe({
-      next: () => {
-        this.step = 'done';
-      },
-      error: (err) => {
-        this.step = 'error';
-        this.errorMessage = err.error?.message || this.uiLocale.text('Payment failed. Please try again.');
-      }
-    });
-  }
-
-  onPaymentSuccess() {
-    this.step = 'done';
-    this.activeModal.close(this.paymentAmount);
-  }
-
-  onPaymentError(msg: string) {
-    this.step = 'error';
-    this.errorMessage = msg;
-  }
-
-  retry() {
+  load(): void {
+    this.request?.unsubscribe();
+    this.error = '';
+    this.loading = true;
     this.step = 'form';
-    this.errorMessage = '';
+    if (!Number.isInteger(this.allocation?.statementId) || this.allocation.statementId <= 0) {
+      this.loading = false;
+      this.error = this.locale.text('The payment details are incomplete. Refresh the dashboard and try again.');
+      return;
+    }
+    this.request = this.api
+      .getPreview(this.allocation.statementId, this.allocation.apartmentId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (preview) => {
+          this.preview = preview;
+          this.loading = false;
+          this.fullAmount = true;
+          this.setValidators();
+          this.amount.setValue(this.cents(preview.remainingAmount) / 100);
+        },
+        error: (error) => {
+          this.loading = false;
+          this.error = this.locale.text(error.error?.message || error.error?.error || 'Could not load payment details. Please try again.');
+        }
+      });
   }
-
-  close() {
-    this.activeModal.dismiss();
+  setAmountMode(full: boolean): void {
+    if (this.checking || !this.preview?.payable) return;
+    this.fullAmount = full;
+    this.error = '';
+    this.amount.setValue(full ? this.cents(this.preview.remainingAmount) / 100 : null);
+    this.amount.markAsUntouched();
+  }
+  showInstructions(): void {
+    this.amount.markAsTouched();
+    if (!this.preview?.payable || this.amount.invalid || this.checking) return;
+    const chosen = this.amount.value!;
+    this.checking = true;
+    this.error = '';
+    this.request = this.api
+      .getPreview(this.preview.statementId, this.preview.apartmentId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.checking = false))
+      )
+      .subscribe({
+        next: (fresh) => {
+          this.preview = fresh;
+          this.setValidators();
+          if (!fresh.payable || this.cents(chosen) > this.cents(fresh.remainingAmount)) {
+            if (this.fullAmount) this.amount.setValue(this.cents(fresh.remainingAmount) / 100);
+            this.error = this.locale.text('The balance changed. Review the amount before continuing.');
+            return;
+          }
+          this.step = 'cash';
+        },
+        error: (error) =>
+          (this.error = this.locale.text(error.error?.message || error.error?.error || 'Could not load payment details. Please try again.'))
+      });
+  }
+  back(): void {
+    this.step = 'form';
+    this.error = '';
+  }
+  close(): void {
+    this.activeModal.close({ refresh: true });
+  }
+  categoryLabel(category: string): string {
+    return expenseCategoryLabel(category) || category;
+  }
+  private setValidators(): void {
+    this.amount.setValidators([
+      Validators.required,
+      Validators.min(0.01),
+      Validators.max(this.preview?.remainingAmount || 0),
+      Validators.pattern(/^\d+(\.\d{1,2})?$/)
+    ]);
+    this.amount.updateValueAndValidity();
+  }
+  private cents(amount: number): number {
+    return Math.round((Number(amount) || 0) * 100);
   }
 }

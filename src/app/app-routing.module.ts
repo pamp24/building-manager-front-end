@@ -1,3 +1,4 @@
+import { subscriptionGuard } from './theme/shared/components/_helpers/subscription.guard';
 // Angular Imports
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
@@ -21,7 +22,10 @@ const routes: Routes = [
         canActivate: [homeGuard],
         loadComponent: () => import('./demo/pages/landing/landing.component').then((c) => c.LandingComponent)
       },
-      { path: 'pricing', loadComponent: () => import('./demo/pages/pricing/public-pricing.component').then((c) => c.PublicPricingComponent) },
+      {
+        path: 'pricing',
+        loadComponent: () => import('./demo/pages/pricing/public-pricing.component').then((c) => c.PublicPricingComponent)
+      },
       { path: 'faq', loadComponent: () => import('./demo/pages/faq/faq.component').then((c) => c.FaqComponent) },
       { path: 'contact-us', loadComponent: () => import('./demo/pages/contact-us/contact-us.component').then((c) => c.ContactUsComponent) },
       { path: 'contact', redirectTo: '/contact-us', pathMatch: 'full' },
@@ -73,10 +77,25 @@ const routes: Routes = [
     canActivateChild: [AuthGuardChild],
     children: [
       {
+        path: 'subscription',
+        canActivate: [subscriptionGuard],
+        loadComponent: () => import('./demo/application/subscription/my-subscription.component').then((c) => c.MySubscriptionComponent),
+        data: { role: [Role.BuildingManager, Role.PropertyManager] }
+      },
+      {
         path: 'dashboard',
         loadChildren: () => import('./demo/application/dashboard/dashboard.module').then((m) => m.DashboardModule),
         data: {
-          role: [Role.Admin, Role.User, Role.PropertyManager, Role.BuildingManager, Role.Owner, Role.Resident, Role.PropertyAgent]
+          role: [
+            Role.Admin,
+            Role.User,
+            Role.PropertyManager,
+            Role.BuildingManager,
+            Role.Owner,
+            Role.Resident,
+            Role.PropertyAgent,
+            Role.AdminAgent
+          ]
         }
       },
       {
@@ -156,7 +175,16 @@ const routes: Routes = [
         path: 'statement',
         loadChildren: () => import('./demo/application/building-manager-panel/statement/statement.module').then((m) => m.StatementModule),
         data: {
-          role: [Role.Admin, Role.BuildingManager]
+          role: [
+            Role.Admin,
+            Role.BuildingManager,
+            Role.PropertyManager,
+            Role.PropertyAgent,
+            Role.AdminAgent,
+            Role.Owner,
+            Role.Resident,
+            Role.User
+          ]
         }
       },
       {
@@ -288,7 +316,8 @@ const routes: Routes = [
       },
       {
         path: 'payment/complete',
-        loadComponent: () => import('./demo/application/payment/payment-status/payment-status.component').then((c) => c.PaymentStatusComponent),
+        loadComponent: () =>
+          import('./demo/application/payment/payment-status/payment-status.component').then((c) => c.PaymentStatusComponent),
         data: {
           role: [Role.Admin, Role.User, Role.PropertyManager, Role.BuildingManager, Role.Owner, Role.Resident, Role.PropertyAgent]
         }

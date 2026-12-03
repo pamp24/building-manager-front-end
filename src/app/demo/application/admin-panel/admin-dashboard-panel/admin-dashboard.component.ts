@@ -1,3 +1,4 @@
+import { SubscriptionSummaryComponent } from 'src/app/theme/shared/components/subscription-summary/subscription-summary.component';
 import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Component, OnInit, inject } from '@angular/core';
@@ -39,7 +40,7 @@ interface DashboardStatCard {
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, SharedModule, NgApexchartsModule],
+  imports: [CommonModule, SharedModule, NgApexchartsModule, SubscriptionSummaryComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss'
 })

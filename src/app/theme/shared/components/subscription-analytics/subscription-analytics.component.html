@@ -1,0 +1,59 @@
+<section class="analytics-panel">
+  <div class="d-flex justify-content-between gap-3 flex-wrap mb-3">
+    <div>
+      <h5>{{ 'Plan adoption and upgrades' | translate }}</h5>
+      <p class="analytics-note mb-0">{{ 'Unique customers; renewals are not counted as new customers.' | translate }}</p>
+    </div>
+    <a *ngIf="compact" routerLink="/admin/finance" class="btn btn-sm btn-outline-primary">{{ 'View subscription finances' | translate }}</a>
+  </div>
+  <p *ngIf="loading" role="status">{{ 'Loading...' | translate }}</p>
+  <div *ngIf="error" role="alert" class="alert alert-danger">
+    {{ 'Could not load subscription finances. Please try again.' | translate }}
+    <button class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+  </div>
+  <ng-container *ngIf="report as a">
+    <div class="analytics-grid">
+      <div class="analytics-stat">
+        <span>{{ 'Free to paid conversion' | translate }}</span>
+        <strong>{{ a.freeConversion | number: '1.0-2' }}%</strong>
+        <small>{{ a.upgradedCustomers }} / {{ a.startedFreeCustomers }} · {{ 'Customers who started on Free' | translate }}</small>
+      </div>
+      <div class="analytics-stat">
+        <span>{{ 'Paid share of active customers' | translate }}</span>
+        <strong>{{ a.paidShare | number: '1.0-2' }}%</strong>
+        <small>{{ 'Paid plans' | translate }}: {{ a.activePaidCustomers }} · {{ 'Free' | translate }}: {{ a.activeFreeCustomers }}</small>
+      </div>
+      <div class="analytics-stat">
+        <span>{{ 'Customers upgraded from Free' | translate }}</span>
+        <strong>{{ a.upgradedCustomers }}</strong>
+        <small>{{ 'Only fully paid billing periods count.' | translate }}</small>
+      </div>
+      <ng-container *ngIf="!compact">
+        <div class="analytics-stat">
+          <span>{{ 'Started on a paid plan' | translate }}</span>
+          <strong>{{ a.directPaidCustomers }}</strong>
+          <small>{{ 'Recorded customer history' | translate }}</small>
+        </div>
+        <div class="analytics-stat">
+          <span>{{ 'Free customers not yet upgraded' | translate }}</span>
+          <strong>{{ a.stillFreeCustomers }}</strong>
+          <small>{{ 'Inactive without an upgrade' | translate }}: {{ a.inactiveFreeCustomers }}</small>
+        </div>
+        <div class="analytics-stat">
+          <span>{{ 'Average monthly value per paying customer' | translate }}</span>
+          <strong>{{ a.averageMonthlyValueCents / 100 | currency: 'EUR' }}</strong>
+          <small>{{ 'Monthly' | translate }}: {{ a.monthlyCustomers }} · {{ 'Annual' | translate }}: {{ a.annualCustomers }}</small>
+        </div>
+      </ng-container>
+    </div>
+    <ng-container *ngIf="!compact">
+      <p class="analytics-note mt-2 mb-0">
+        {{
+          'Customer counts describe subscription owners, not all building residents. Figures include only history recorded in Oikio.'
+            | translate
+        }}
+      </p>
+    </ng-container>
+    <p *ngIf="!a.recordedCustomers" class="analytics-note mt-3 mb-0">{{ 'No subscriptions found.' | translate }}</p>
+  </ng-container>
+</section>

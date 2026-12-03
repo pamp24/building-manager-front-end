@@ -59,6 +59,15 @@ export const NavigationItems: NavigationItem[] = [
     role: [Role.PropertyManager, Role.PropertyAgent, Role.AdminAgent],
     children: [
       {
+        id: 'my-subscription-pm',
+        title: 'My subscription',
+        type: 'item',
+        classes: 'nav-item',
+        icon: 'credit-card',
+        url: '/subscription',
+        role: [Role.PropertyManager]
+      },
+      {
         id: 'dashboard',
         title: "Company's Dashboard",
         type: 'item',
@@ -100,6 +109,7 @@ export const NavigationItems: NavigationItem[] = [
     icon: 'icon-navigation',
     role: [Role.BuildingManager],
     children: [
+      { id: 'my-subscription-bm', title: 'My subscription', type: 'item', classes: 'nav-item', icon: 'credit-card', url: '/subscription' },
       {
         id: 'dashboard',
         title: "Manager's Dashboard",

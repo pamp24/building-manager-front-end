@@ -330,7 +330,8 @@ export class StatementDashboardComponent implements OnInit {
 
     const modalRef = this.modal.open(StatementPaymentComponent, {
       size: 'md',
-      backdrop: 'static'
+      backdrop: 'static',
+      keyboard: false
     });
 
     modalRef.componentInstance.payment = {
@@ -344,12 +345,15 @@ export class StatementDashboardComponent implements OnInit {
 
       this.paymentService.createPayment(req).subscribe({
         next: () => {
+          modalRef.close();
           this.onStatementChange();
           this.paymentsLoading = false;
           alert(this.uiLocale.text('Payment submitted successfully!'));
         },
         error: (err) => {
           console.error('Σφάλμα αποθήκευσης πληρωμής:', err);
+          modalRef.componentInstance.saving = false;
+          modalRef.componentInstance.errorMessage = this.uiLocale.text(err.error?.message || err.error?.error || 'Payment failed. Please try again.');
           this.paymentsLoading = false;
         }
       });

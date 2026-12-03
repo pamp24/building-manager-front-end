@@ -202,7 +202,9 @@ export class ApartmentFormComponent implements OnInit {
       },
       error: (err) => {
         console.error('Σφάλμα:', err);
-        this.errorMessage = err?.error?.message || this.uiLocale.text('Failed to save partitions. Check the details and try again.');
+        this.errorMessage =
+          (err?.error?.error ? this.uiLocale.text(err.error.error) : err?.error?.message) ||
+          this.uiLocale.text('Failed to save partitions. Check the details and try again.');
       }
     });
   }

@@ -1,3 +1,6 @@
+import { finalize } from 'rxjs';
+import { EXPENSE_CATEGORIES } from 'src/app/theme/shared/models/expense-categories';
+import { ExpenseReceiptFieldComponent } from 'src/app/theme/shared/components/expense-receipt-field/expense-receipt-field.component';
 import { UiLocaleService } from 'src/app/theme/shared/service/ui-locale.service';
 // angular import
 import { Component, inject, OnInit } from '@angular/core';
@@ -24,7 +27,7 @@ import { ApartmentService } from 'src/app/theme/shared/service/apartment.service
 
 @Component({
   selector: 'app-statement-edit',
-  imports: [SharedModule],
+  imports: [SharedModule, ExpenseReceiptFieldComponent],
   templateUrl: './statement-edit.component.html',
   styleUrl: './statement-edit.component.scss'
 })
@@ -52,17 +55,10 @@ export class StatementEditComponent implements OnInit {
     items: this.fb.array([])
   });
 
-  expenseCategories = [
-    { label: this.uiLocale.text('SHARE USERS'), value: 'COMMON' },
-    { label: this.uiLocale.text('HEATING'), value: 'HEATING' },
-    { label: this.uiLocale.text('ELEVATOR'), value: 'ELEVATOR' },
-    { label: this.uiLocale.text('AUTONOMY'), value: 'EQUAL' },
-    { label: this.uiLocale.text('BOILER'), value: 'EQUAL' },
-    { label: this.uiLocale.text('SPECIAL EXPENSES'), value: 'SPECIAL' },
-    { label: this.uiLocale.text('OWNERS'), value: 'EQUAL' },
-    { label: this.uiLocale.text('EXPENDITURE IN EQUAL PARTS'), value: 'EQUAL' },
-    { label: this.uiLocale.text('OTHER EXPENSES'), value: 'EQUAL' }
-  ];
+  readonly expenseCategories = EXPENSE_CATEGORIES;
+  activeUploads = 0;
+  saving = false;
+  saveError = '';
 
   constructor(
     private commonExpenseStatementService: CommonExpenseStatementService,
@@ -126,6 +122,9 @@ export class StatementEditComponent implements OnInit {
           category: [item.category, Validators.required],
           descriptionItem: [item.descriptionItem, Validators.required],
           price: [item.price, Validators.required],
+          expenseAccount: [item.expenseAccount || statement.expenseAccount || 'CASH', Validators.required],
+          receiptId: [item.receiptId || null],
+          receiptName: [item.receiptName || ''],
           selectedApartmentIds: [item.selectedApartmentIds || []]
         })
       );
@@ -133,6 +132,7 @@ export class StatementEditComponent implements OnInit {
   }
 
   onUpdate() {
+    if (this.activeUploads || this.saving) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       alert(this.uiLocale.text('Please fill in all mandatory fields!'));
@@ -146,17 +146,21 @@ export class StatementEditComponent implements OnInit {
       total: this.total
     };
 
-    this.commonExpenseStatementService.updateStatement(this.statementId, payload).subscribe({
-      next: (updated) => {
-        alert(this.uiLocale.text('The document has been updated!'));
-        console.log('Updated:', updated);
-        this.router.navigate(['/statement/list']);
-      },
-      error: (err) => {
-        console.error('Σφάλμα ενημέρωσης:', err);
-        alert(this.uiLocale.text('Error updating!'));
-      }
-    });
+    this.saving = true;
+    this.commonExpenseStatementService
+      .updateStatement(this.statementId, payload)
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (updated) => {
+          alert(this.uiLocale.text('The document has been updated!'));
+          console.log('Updated:', updated);
+          this.router.navigate(['/statement/list']);
+        },
+        error: (err) => {
+          console.error('Σφάλμα ενημέρωσης:', err);
+          alert(this.uiLocale.text('Error updating!'));
+        }
+      });
   }
 
   get items(): FormArray {
@@ -195,6 +199,9 @@ export class StatementEditComponent implements OnInit {
       category: ['', Validators.required], // <-- ΕΔΩ
       descriptionItem: ['', Validators.required],
       price: [0, Validators.required],
+      expenseAccount: ['CASH', Validators.required],
+      receiptId: [null],
+      receiptName: [''],
       selectedApartmentIds: [[]]
     });
   }

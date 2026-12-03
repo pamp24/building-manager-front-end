@@ -126,9 +126,9 @@ export class PaymentMethodSelectionComponent {
     {
       value: 'bank_transfer' as PaymentMethod,
       label: this.uiLocale.text('Bank Transfer'),
-      description: this.uiLocale.text('Direct bank transfer'),
+      description: '',
       icon: '🏦',
-      disabled: false
+      disabled: true
     }
   ];
 

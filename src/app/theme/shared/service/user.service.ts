@@ -16,6 +16,10 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
+  changePassword(currentPassword: string, newPassword: string, confirmPassword: string) {
+    return this.http.put<void>(`${this.apiUrl}/users/me/password`, { currentPassword, newPassword, confirmPassword });
+  }
+
   getCurrentUser(): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/auth/me`);
   }

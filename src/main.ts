@@ -20,7 +20,6 @@ registerLocaleData(localeEl);
 // project import
 import { AppComponent } from './app/app.component';
 import { AppRoutingModule } from './app/app-routing.module';
-import { BasicAuthInterceptor } from 'src/app/theme/shared/components/_helpers/basic-auth.interceptor';
 import { JwtInterceptor } from 'src/app/theme/shared/components/_helpers/error.interceptor';
 import { SharedModule } from './app/theme/shared/shared.module';
 import { CustomTranslateLoader } from './app/theme/shared/custom-translate-loader';
@@ -51,7 +50,6 @@ bootstrapApplication(AppComponent, {
         }
       })
     ),
-    { provide: HTTP_INTERCEPTORS, useClass: BasicAuthInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     [provideHttpClient(withInterceptorsFromDi())],
     provideAnimations()
