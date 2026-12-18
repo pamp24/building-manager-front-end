@@ -14,7 +14,9 @@
     "lint:fix": "ng lint --fix",
     "prettier": "npx prettier . --write src",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "check:i18n:browser": "node scripts/check-i18n-browser.cjs"
+    "check:i18n:browser": "node scripts/check-i18n-browser.cjs",
+    "start:tunnel": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev-tunnel.ps1",
+    "stop:tunnel": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stop-dev-tunnel.ps1"
   },
   "private": true,
   "dependencies": {

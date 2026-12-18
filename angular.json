@@ -47,10 +47,7 @@
               "node_modules/ngx-toastr/toastr.css",
               "node_modules/animate.css/animate.css"
             ],
-            "scripts": [
-              "node_modules/quill/dist/quill.js",
-              "node_modules/apexcharts/dist/apexcharts.min.js"
-            ]
+            "scripts": ["node_modules/quill/dist/quill.js", "node_modules/apexcharts/dist/apexcharts.min.js"]
           },
           "configurations": {
             "production": {
@@ -81,6 +78,34 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "codespaces": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.codespaces.ts"
+                }
+              ]
+            },
+            "devtunnel": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.devtunnel.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -94,6 +119,14 @@
             "development": {
               "buildTarget": "mantis:build:development",
               "proxyConfig": "src/proxy.conf.json"
+            },
+            "codespaces": {
+              "buildTarget": "mantis:build:codespaces",
+              "proxyConfig": "src/proxy.codespaces.conf.json"
+            },
+            "devtunnel": {
+              "buildTarget": "mantis:build:devtunnel",
+              "proxyConfig": "src/proxy.devtunnel.conf.json"
             }
           },
           "defaultConfiguration": "development"

@@ -109,3 +109,6 @@ dist
 
 # Angular TypeScript compiler output
 /out-tsc/
+
+# Machine-local Dev Tunnel settings and process logs
+/.devtunnel/
